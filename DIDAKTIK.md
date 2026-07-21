@@ -1,12 +1,5 @@
 # Zahlenraum — Projekt-Brief zur (Neu-)Generierung
 
-Dieses Dokument beschreibt **inhaltlich, psychologisch und didaktisch** alles, was man
-braucht, um diese Lern-App neu zu erzeugen. Es beschreibt bewusst **das Warum und Was**,
-**nicht das Wie** — keine Implementierungsdetails (kein Code, keine Technik, keine
-Dateistruktur). Betriebshinweise stehen in `README.md`.
-
----
-
 ## 1. Auftrag in einem Satz
 
 Eine interaktive Web-App, die Kindern hilft, **Zahlen im Zahlenraum als strukturierte
@@ -134,9 +127,3 @@ die mengenbasierten Übungen (erst 10 sichern, dann 20).
 
 - Mengenbasierte Übungen: Kern **bis 20** (umschaltbar bis 10).
 - Zahlenhaus: Stellenwert bis **999** (Einer/Zehner/Hunderter), Tausender nur angedeutet.
-
----
-
-*Bewusst ausgeklammert: sämtliche Implementierungsdetails (Technik, Code, Aufbau der
-Dateien). Wer die App neu erzeugt, ist in der konkreten Umsetzung frei — solange die obigen
-inhaltlichen, psychologischen und didaktischen Rahmenbedingungen erfüllt sind.*
