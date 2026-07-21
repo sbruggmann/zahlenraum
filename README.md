@@ -2,6 +2,8 @@
 
 Interaktive Lern-App, die Kindern hilft, Zahlen im Zahlenraum als **strukturierte Mengen** und über **Stellenwerte** zu begreifen — damit sie **rechnen statt zählen**.
 
+**▶ Live: https://zahlenraum.vercel.app/**
+
 ## Übungen
 
 | Modus | Ziel |
@@ -30,9 +32,18 @@ index.html
 
 Oder einen lokalen Server nutzen, z. B. `python3 -m http.server`, und `http://localhost:8000` aufrufen.
 
+## Konzept & Didaktik
+
+Der fachliche Hintergrund — psychologische und didaktische Grundlagen sowie die Anforderungen
+an jede Übung — ist in [`DIDAKTIK.md`](DIDAKTIK.md) beschrieben. Das ist der verbindliche Brief,
+um die App inhaltlich zu verstehen oder neu zu erzeugen (ohne Implementierungsdetails). Wer am
+Inhalt oder an den Übungen etwas ändert, sollte ihn vorher lesen.
+
 ## Dateien
 
 - `index.html` — die komplette App in einer einzigen Datei (HTML/CSS/JS). Mehr braucht es nicht.
+- `DIDAKTIK.md` — fachlicher Brief (Konzept, Psychologie, Didaktik) zur (Neu-)Generierung.
+- `CLAUDE.md` — Kurz-Hinweise und Guardrails für die Arbeit im Repo.
 
 ## Extras
 
