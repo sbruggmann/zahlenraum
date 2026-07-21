@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Zahlenraum verstehen: Zahlen sehen statt zaehlen — mit Zwanzigerfeld, Zahlenhaus (Buendeln) und Zahlenstrahl.">
+<title>Zahlenraum — sehen statt zaehlen</title>
+</head>
+<body>
+<style>
+  /* ==========================================================================
+     Zahlenraum — didaktische Lern-App (Zahlenraum bis 20)
+     Leitinstrument: Zwanzigerfeld mit farbiger Fünferstruktur (rot = erste 5,
+     blau = zweite 5) — wie der Rechenrahmen. Ziel: rechnen statt zählen.
+     ========================================================================== */
+
+  :root {
+    --paper:   #FCFAF5;
+    --card:    #FFFFFF;
+    --sunk:    #F5F1E8;
+    --ink:     #2A2833;
+    --muted:   #6F6878;
+    --line:    #E7E0D3;
+    --line-strong: #D8CFBD;
+
+    --red:   #E24B33;   /* Fünferstruktur: erste Fünf  */
+    --blue:  #2F6DB0;   /* Fünferstruktur: zweite Fünf */
+    --green: #3E9E6A;   /* richtig / Teil A            */
+    --amber: #E6A32E;   /* Teil B / Ergänzung          */
+    --wood:  #C8794A;   /* das Zahlenhaus (Material)   */
+    --wood-dark: #A75E33;
+
+    --shadow: 0 1px 2px rgba(42,40,51,.06), 0 6px 20px rgba(42,40,51,.08);
+    --radius: 18px;
+
+    --font-display: "ui-rounded","SF Pro Rounded","Segoe UI Rounded",
+                    "Nunito","Quicksand",system-ui,-apple-system,sans-serif;
+    --font-body: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#1C1A20; --card:#25222B; --sunk:#201D25; --ink:#F2EEE7;
+      --muted:#A79FB0; --line:#37323F; --line-strong:#453F52;
+      --red:#F26A52; --blue:#5D99DD; --green:#57B685; --amber:#F0B84E;
+      --wood:#CD824F; --wood-dark:#B0673A;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="light"] {
+    --paper:#FCFAF5; --card:#FFFFFF; --sunk:#F5F1E8; --ink:#2A2833;
+    --muted:#6F6878; --line:#E7E0D3; --line-strong:#D8CFBD;
+    --red:#E24B33; --blue:#2F6DB0; --green:#3E9E6A; --amber:#E6A32E;
+    --wood:#C8794A; --wood-dark:#A75E33;
+    --shadow: 0 1px 2px rgba(42,40,51,.06), 0 6px 20px rgba(42,40,51,.08);
+  }
+  :root[data-theme="dark"] {
+    --paper:#1C1A20; --card:#25222B; --sunk:#201D25; --ink:#F2EEE7;
+    --muted:#A79FB0; --line:#37323F; --line-strong:#453F52;
+    --red:#F26A52; --blue:#5D99DD; --green:#57B685; --amber:#F0B84E;
+    --wood:#CD824F; --wood-dark:#B0673A;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: clamp(16px,3vw,34px) clamp(14px,3vw,28px) 60px; }
+
+  /* ---------- Kopf ---------- */
+  header.top { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .brand h1 {
+    font-family:var(--font-display); font-weight:800;
+    font-size: clamp(1.7rem,5vw,2.6rem); margin:0; letter-spacing:-.02em;
+    line-height:1.02;
+  }
+  .brand h1 .dot { color:var(--red); }
+  .brand h1 .dot2 { color:var(--blue); }
+  .brand p { margin:.35em 0 0; color:var(--muted); font-size:.95rem; max-width:44ch; }
+
+  .controls { display:flex; align-items:center; gap:8px; }
+  .seg { display:inline-flex; background:var(--sunk); border:1px solid var(--line); border-radius:999px; padding:3px; }
+  .seg button {
+    border:0; background:transparent; color:var(--muted); cursor:pointer;
+    font:inherit; font-weight:700; font-size:.9rem; padding:6px 13px; border-radius:999px;
+  }
+  .seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); box-shadow:var(--shadow); }
+  .iconbtn {
+    width:40px; height:40px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); cursor:pointer; font-size:1.15rem;
+    display:grid; place-items:center; box-shadow:var(--shadow);
+  }
+  .iconbtn[aria-pressed="false"] { color:var(--muted); opacity:.6; }
+
+  /* ---------- Reiter ---------- */
+  nav.tabs { display:flex; gap:6px; margin:22px 0 0; flex-wrap:wrap; }
+  nav.tabs button {
+    border:1px solid var(--line); background:var(--card); color:var(--muted);
+    font:inherit; font-weight:700; cursor:pointer; padding:10px 16px;
+    border-radius:12px 12px 0 0; border-bottom-color:transparent; position:relative; top:1px;
+    display:flex; align-items:center; gap:7px;
+  }
+  nav.tabs button .emo { font-size:1.05rem; }
+  nav.tabs button[aria-selected="true"] { color:var(--ink); background:var(--card); border-color:var(--line-strong); border-bottom-color:var(--card); }
+  nav.tabs button[aria-selected="true"]::after {
+    content:""; position:absolute; left:14px; right:14px; top:6px; height:3px;
+    border-radius:3px; background:linear-gradient(90deg,var(--red) 0 50%, var(--blue) 50% 100%);
+  }
+
+  .stage {
+    background:var(--card); border:1px solid var(--line-strong); border-radius:0 var(--radius) var(--radius) var(--radius);
+    box-shadow:var(--shadow); padding:clamp(18px,3vw,30px); min-height:440px;
+  }
+  .hint { color:var(--muted); font-size:.92rem; margin:0 0 18px; display:flex; gap:8px; align-items:baseline; }
+  .hint b { color:var(--ink); font-weight:700; }
+
+  .panel { display:none; }
+  .panel.active { display:block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(4px);} to {opacity:1; transform:none;} }
+
+  /* ---------- Zwanzigerfeld ---------- */
+  .frame { display:inline-flex; flex-direction:column; gap:10px; padding:12px; background:var(--sunk);
+           border-radius:14px; border:1px solid var(--line); }
+  .frame-row { display:flex; gap:6px; }
+  .cell {
+    --sz: clamp(26px, 7.2vw, 42px);
+    width:var(--sz); height:var(--sz); border-radius:50%;
+    border:2px dashed var(--line-strong); display:grid; place-items:center;
+    background:transparent;
+  }
+  .cell.gap { margin-left:14px; }
+  .dot { width:100%; height:100%; border-radius:50%; }
+  .cell.on { border-style:solid; border-color:transparent; }
+  .cell.on .dot { background:var(--red); box-shadow: inset 0 -3px 0 rgba(0,0,0,.10); }
+  .cell.on.blue .dot { background:var(--blue); }
+  .cell.on.green .dot { background:var(--green); }
+  .cell.on.amber .dot { background:var(--amber); }
+  .cell.pop { animation: pop .3s ease; }
+  @keyframes pop { 0%{transform:scale(.3);opacity:0;} 60%{transform:scale(1.12);} 100%{transform:scale(1);opacity:1;} }
+
+  .center { display:flex; flex-direction:column; align-items:center; gap:20px; text-align:center; }
+
+  /* ---------- Ziffern / Frage ---------- */
+  .bignum {
+    font-family:var(--font-display); font-weight:800; font-size:clamp(3.4rem,15vw,6rem);
+    line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums;
+  }
+  .q { font-family:var(--font-display); font-weight:700; font-size:clamp(1.15rem,3.6vw,1.5rem); }
+  .q .big { color:var(--wood); }
+
+  /* ---------- Zahlpad / Optionen ---------- */
+  .pad { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; max-width:520px; }
+  .pad button, .opt {
+    font-family:var(--font-display); font-weight:800; font-size:1.35rem; font-variant-numeric:tabular-nums;
+    min-width:58px; min-height:58px; padding:0 6px; border-radius:14px;
+    border:1px solid var(--line-strong); background:var(--card); color:var(--ink);
+    cursor:pointer; box-shadow:var(--shadow); transition:transform .08s;
+  }
+  .pad button:hover, .opt:hover { transform:translateY(-2px); }
+  .pad button:active { transform:translateY(0); }
+  .opt.right { background:var(--green); border-color:var(--green); color:#fff; animation:pop .3s ease; }
+  .opt.wrong { background:var(--red); border-color:var(--red); color:#fff; animation:shake .35s; }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+  .btn {
+    font-family:var(--font-display); font-weight:800; font-size:1.05rem;
+    border:0; border-radius:14px; padding:13px 26px; cursor:pointer;
+    background:var(--ink); color:var(--paper); box-shadow:var(--shadow);
+  }
+  .btn.wood { background:var(--wood); color:#fff; }
+  .btn.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line-strong); }
+
+  .feedback { min-height:1.6em; font-family:var(--font-display); font-weight:700; font-size:1.15rem; }
+  .feedback.good { color:var(--green); }
+  .feedback.bad  { color:var(--red); }
+
+  .score { display:flex; gap:16px; justify-content:center; color:var(--muted); font-weight:700; font-size:.9rem; }
+  .score b { color:var(--ink); font-variant-numeric:tabular-nums; }
+
+  /* ---------- Entdecken ---------- */
+  .stepper { display:flex; align-items:center; gap:12px; }
+  .stepper button { width:56px; height:56px; border-radius:50%; border:1px solid var(--line-strong);
+    background:var(--card); color:var(--ink); font-size:1.8rem; font-weight:800; cursor:pointer; box-shadow:var(--shadow); line-height:1;}
+  .quickjump { display:flex; gap:8px; }
+  .quickjump button { font:inherit; font-weight:700; padding:7px 14px; border-radius:999px; border:1px solid var(--line-strong); background:var(--sunk); color:var(--ink); cursor:pointer; }
+  .decomp { display:flex; flex-direction:column; gap:6px; align-items:center; }
+  .decomp .row { font-family:var(--font-display); font-size:1.15rem; font-weight:700; font-variant-numeric:tabular-nums; }
+  .decomp .row .r { color:var(--red); } .decomp .row .b { color:var(--blue); } .decomp .row .z { color:var(--wood); }
+  .decomp .lbl { color:var(--muted); font-weight:600; font-size:.85rem; font-family:var(--font-body); }
+
+  /* ---------- Zahlenhaus (Bündeln & Stellenwert) ---------- */
+  .pv-readout { color:var(--muted); font-weight:700; font-size:1rem; font-variant-numeric:tabular-nums; }
+  .pv-readout b { color:var(--ink); }
+  .pv-row { display:flex; gap:clamp(8px,2.5vw,18px); justify-content:center; align-items:flex-start; flex-wrap:nowrap; max-width:100%; }
+  .pv-row.locked { pointer-events:none; }
+  .pv-house { width:clamp(90px,26vw,150px); --pc:var(--blue); --pc-next:var(--amber); }
+  .pv-house.place-e { --pc:var(--blue);  --pc-next:var(--amber); }
+  .pv-house.place-z { --pc:var(--amber); --pc-next:var(--green); }
+  .pv-house.place-h { --pc:var(--green); --pc-next:#7C5CD6; }
+  @media (prefers-color-scheme: dark){ .pv-house.place-h { --pc-next:#9E82EA; } }
+  :root[data-theme="light"] .pv-house.place-h { --pc-next:#7C5CD6; }
+  :root[data-theme="dark"]  .pv-house.place-h { --pc-next:#9E82EA; }
+
+  /* Großziffer je Haus, flankiert von dezentem − und + */
+  .pv-head { display:flex; align-items:center; justify-content:center; gap:2px; margin-bottom:4px; }
+  .pv-bignum { font-family:var(--font-display); font-weight:800; font-size:clamp(2.1rem,8.5vw,3.3rem);
+    line-height:1; color:var(--pc); font-variant-numeric:tabular-nums; min-width:1.1ch; text-align:center; }
+  .pv-step { border:0; background:transparent; color:var(--muted); opacity:.45; cursor:pointer;
+    font-family:var(--font-display); font-weight:700; font-size:1.3rem; line-height:1;
+    width:26px; height:26px; border-radius:50%; }
+  .pv-step:hover { opacity:1; background:var(--sunk); color:var(--ink); }
+  .pv-step:disabled { opacity:.15; cursor:default; }
+
+  .pv-roof { position:relative; height:40px; }
+  .pv-roof svg { display:block; width:100%; height:100%; }
+  .pv-roof .lab { position:absolute; inset:13px 0 0; display:grid; place-items:center; color:#fff;
+    font-family:var(--font-display); font-weight:800; font-size:.82rem; letter-spacing:.02em; }
+  .pv-body { border:3px solid var(--pc); border-top:0; border-radius:0 0 12px 12px; background:var(--card); padding:9px; }
+  .pv-slots { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+  .pv-slot { aspect-ratio:1; border-radius:50%; border:2px dashed var(--line-strong); display:grid; place-items:center; }
+  .pv-slot .pip { width:78%; height:78%; border-radius:50%; background:transparent; transition:background .1s, opacity .1s; }
+  .pv-slot.on { border-color:transparent; }
+  .pv-slot.on .pip { background:var(--pc); box-shadow:inset 0 -2px 0 rgba(0,0,0,.12); }
+  .pv-slot.clickable { cursor:pointer; }
+  .pv-slot.clickable:hover { border-color:var(--pc); }
+  .pv-slot.preview-on .pip { background:var(--pc); opacity:.32; }
+  .pv-slot.preview-off .pip { opacity:.3; }
+  /* das 10. Auge trägt die Farbe des nächstgrösseren Hauses */
+  .pv-slot.special { border-color:var(--pc-next); border-style:dashed; }
+  .pv-slot.special.on { border-color:transparent; box-shadow:0 0 0 3px var(--pc-next); }
+  .pv-slot.special.on .pip { background:var(--pc-next); }
+  .pv-house.place-h .pv-slot.special { opacity:.5; }   /* Tausender nur angedeutet */
+  .pv-slot.popin .pip { animation:pop .3s ease; }
+  /* Bündeln: alle 10 Augen nehmen sofort die Farbe des nächsten Hauses an */
+  .pv-house.bundling .pv-slot.on .pip { background:var(--pc-next); }
+  .pv-slot.special.clickable:hover { border-color:var(--pc-next); }
+  .pv-slot.special.preview-on .pip { background:var(--pc-next); }
+  /* fliegende Augen (Bündeln / Entbündeln) */
+  .fly-overlay { position:fixed; inset:0; pointer-events:none; z-index:9999; }
+  .fly-dot { position:fixed; left:0; top:0; border-radius:50%; box-shadow:inset 0 -2px 0 rgba(0,0,0,.12);
+    transition:transform .52s cubic-bezier(.35,0,.2,1), background .4s ease; will-change:transform; }
+  @media (prefers-reduced-motion: reduce){ .fly-dot { transition:none; } }
+  #hs-reset { font-size:.9rem; padding:9px 18px; }
+  .btn:disabled { opacity:.45; cursor:default; }
+
+  .parents {
+    margin-top:26px; border:1px dashed var(--line-strong); border-radius:14px;
+    background:var(--sunk); padding:14px 16px; font-size:.86rem; color:var(--muted);
+  }
+  .parents summary { cursor:pointer; font-weight:700; color:var(--ink); font-family:var(--font-display); }
+  .parents[open] summary { margin-bottom:8px; }
+  .parents p { margin:.5em 0; }
+  .parents strong { color:var(--ink); }
+
+  /* ---------- Zahlenstrahl ---------- */
+  .numberline { width:100%; padding:40px 6px 30px; user-select:none; cursor:pointer; }
+  .track { position:relative; height:6px; background:var(--line-strong); border-radius:6px; }
+  .track .base { position:absolute; inset:0; }
+  .tick { position:absolute; top:-7px; width:2px; height:20px; background:var(--muted); transform:translateX(-1px); }
+  .tick.major { height:30px; top:-12px; width:3px; background:var(--ink); }
+  .tick .lab { position:absolute; top:24px; left:50%; transform:translateX(-50%); font-family:var(--font-display);
+     font-weight:800; font-size:1rem; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .marker { position:absolute; top:-30px; transform:translateX(-50%); text-align:center; pointer-events:none; transition:left .18s ease; }
+  .marker .pin { width:22px; height:22px; border-radius:50% 50% 50% 0; background:var(--wood); transform:rotate(45deg); margin:0 auto; box-shadow:var(--shadow); }
+  .marker.target .pin { background:transparent; border:3px dashed var(--wood); }
+  .marker .cap { transform:none; margin-top:8px; font-family:var(--font-display); font-weight:800; color:var(--wood); }
+
+  @media (max-width:520px){ .brand p{display:none;} }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition:none !important; } }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:6px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Zahlen<span class="dot">raum</span> <span class="dot2">20</span></h1>
+      <p>Zahlen sehen statt zählen — mit dem Zwanzigerfeld, dem Zahlenhaus und dem Zahlenstrahl.</p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Zahlenraum wählen">
+        <button id="r10" aria-pressed="false">bis&nbsp;10</button>
+        <button id="r20" aria-pressed="true">bis&nbsp;20</button>
+      </div>
+      <button class="iconbtn" id="sound" aria-pressed="true" title="Vorlesen an/aus" aria-label="Vorlesen an oder aus">🔊</button>
+      <button class="iconbtn" id="theme" title="Hell/Dunkel" aria-label="Hell oder dunkel umschalten">◐</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Übungen">
+    <button role="tab" id="tab-explore"  aria-selected="true"  aria-controls="p-explore"><span class="emo">🔎</span> Entdecken</button>
+    <button role="tab" id="tab-flash"    aria-selected="false" aria-controls="p-flash"><span class="emo">⚡</span> Blitzblick</button>
+    <button role="tab" id="tab-house"    aria-selected="false" aria-controls="p-house"><span class="emo">🏠</span> Zahlenhaus</button>
+    <button role="tab" id="tab-line"     aria-selected="false" aria-controls="p-line"><span class="emo">📏</span> Zahlenstrahl</button>
+  </nav>
+
+  <div class="stage">
+
+    <!-- ENTDECKEN -->
+    <section class="panel active" id="p-explore" role="tabpanel" aria-labelledby="tab-explore">
+      <p class="hint"><b>Entdecken.</b> Stell eine Zahl ein und sieh, wie sie gebaut ist: Zehner, Einer und die Kraft der Fünf.</p>
+      <div class="center">
+        <div class="bignum" id="ex-num">7</div>
+        <div id="ex-frame"></div>
+        <div class="stepper">
+          <button id="ex-minus" aria-label="eins weniger">−</button>
+          <div class="quickjump">
+            <button data-step="5">+5</button>
+            <button data-step="10">+10</button>
+            <button data-step="-5">−5</button>
+          </div>
+          <button id="ex-plus" aria-label="eins mehr">+</button>
+        </div>
+        <div class="decomp" id="ex-decomp"></div>
+      </div>
+    </section>
+
+    <!-- BLITZBLICK -->
+    <section class="panel" id="p-flash" role="tabpanel" aria-labelledby="tab-flash" hidden>
+      <p class="hint"><b>Blitzblick.</b> Die Menge erscheint nur kurz — zu kurz zum Zählen. Erkenne sie an der Fünferstruktur.</p>
+      <div class="center">
+        <div id="fl-stagearea" style="min-height:170px; display:grid; place-items:center;">
+          <button class="btn wood" id="fl-start">Blitz starten ⚡</button>
+        </div>
+        <div class="q" id="fl-q" hidden>Wie viele waren das?</div>
+        <div class="pad" id="fl-opts" hidden></div>
+        <div class="feedback" id="fl-fb"></div>
+        <div class="score"><span>Treffer: <b id="fl-hit">0</b></span><span>Serie: <b id="fl-streak">0</b> 🔥</span></div>
+      </div>
+    </section>
+
+    <!-- ZAHLENHAUS (Bündeln & Stellenwert) -->
+    <section class="panel" id="p-house" role="tabpanel" aria-labelledby="tab-house" hidden>
+      <p class="hint"><b>Zahlenhaus.</b> Ist ein Haus mit 10 Augen voll, werden sie gebündelt und ziehen als <b>ein</b> Auge ins nächste Haus. So wächst die Zahl in Bündeln — nicht durchs Zählen.</p>
+      <div class="center">
+        <div class="pv-row" id="hs-row"></div>
+        <div class="pv-readout" id="hs-readout"><b>0</b> Hunderter · <b>0</b> Zehner · <b>0</b> Einer</div>
+        <div class="feedback good" id="hs-fb">Tipp: Tippe in ein Haus oder nutz + und −.</div>
+        <button class="btn ghost" id="hs-reset">Auf 0 zurück</button>
+      </div>
+    </section>
+
+    <!-- ZAHLENSTRAHL -->
+    <section class="panel" id="p-line" role="tabpanel" aria-labelledby="tab-line" hidden>
+      <p class="hint"><b>Zahlenstrahl.</b> Wo wohnt die Zahl? Nutze die 5er- und 10er-Marken als Anker — nicht abzählen.</p>
+      <div class="center">
+        <div class="q" id="ln-q">Setze die <span class="big" id="ln-target">13</span></div>
+        <div class="numberline">
+          <div class="track" id="ln-track">
+            <div class="base" id="ln-ticks"></div>
+            <div class="marker target" id="ln-tmark" hidden><div class="pin"></div></div>
+            <div class="marker" id="ln-guess" hidden><div class="pin"></div><div class="cap" id="ln-cap"></div></div>
+          </div>
+        </div>
+        <div class="feedback" id="ln-fb"></div>
+        <div class="score"><span>Treffer: <b id="ln-hit">0</b></span><span>Genau: <b id="ln-exact">0</b> 🎯</span></div>
+        <button class="btn wood" id="ln-next" hidden>Nächste Zahl →</button>
+      </div>
+    </section>
+
+  </div>
+
+  <details class="parents">
+    <summary>Für Eltern & Lehrpersonen — warum diese Übungen?</summary>
+    <p><strong>Ziel ist die Ablösung vom zählenden Rechnen.</strong> Wer zählt („7, 8, 9…") baut kein Zahlverständnis auf und bleibt langsam und fehleranfällig. Rechnen gelingt, wenn Kinder Zahlen als <em>strukturierte Mengen</em> und als <em>Teil-Ganzes</em> begreifen.</p>
+    <p><strong>Fünferstruktur (rot/blau):</strong> Die Farben zeigen die „Kraft der Fünf" — 7 ist <em>fünf und zwei</em>, nicht „eins-zwei-…-sieben". So wird die Menge auf einen Blick erfassbar (Subitizing).</p>
+    <p><strong>Blitzblick</strong> zeigt die Menge zu kurz zum Zählen — das erzwingt strukturelles Sehen. <strong>Das Zahlenhaus</strong> macht das <em>Bündelungs- und Stellenwertprinzip</em> begreifbar: zehn Einer werden zu einem Zehner, zehn Zehner zu einem Hunderter — beim Minus wird umgekehrt entbündelt (die Grundlage des schriftlichen Übertrags). So verstehen Kinder, wie unser Zahlensystem aufgebaut ist, und denken in Bündeln statt in einzelnen Einern. <strong>Der Zahlenstrahl</strong> baut die räumliche Grössenvorstellung (mentaler Zahlenstrahl).</p>
+    <p><strong>Tipp:</strong> Fragen Sie „Woran hast du das <em>gesehen</em>?" statt „Ist das richtig?". Beginnen Sie mit „bis 10", wechseln Sie zu „bis 20", wenn die Zerlegungen der 10 sicher sitzen.</p>
+  </details>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { max: 20, sound: true, mode: "explore" };
+
+  /* ---------- Sprachausgabe ---------- */
+  function speak(text){
+    if(!state.sound || !("speechSynthesis" in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE"; u.rate = .95; u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- Zwanzigerfeld ---------- */
+  // opts: {filled, max, colorFn(index)-> 'red'|'blue'|'green'|'amber', pop:bool}
+  function buildFrame(container, filled, max, colorFn, pop){
+    container.className = "frame";
+    container.innerHTML = "";
+    var rows = max <= 10 ? 1 : 2;
+    for(var r=0; r<rows; r++){
+      var rowEl = document.createElement("div");
+      rowEl.className = "frame-row";
+      for(var c=0; c<10; c++){
+        var idx = r*10 + c;
+        var cell = document.createElement("div");
+        cell.className = "cell" + (c===5 ? " gap":"");
+        if(idx < filled){
+          var col = colorFn ? colorFn(idx) : (c < 5 ? "red":"blue");
+          cell.className += " on " + col;
+          var dot = document.createElement("div");
+          dot.className = "dot";
+          cell.appendChild(dot);
+          if(pop) cell.classList.add("pop");
+        }
+        rowEl.appendChild(cell);
+      }
+      container.appendChild(rowEl);
+    }
+  }
+  function fiveColor(idx){ return (idx % 10) < 5 ? "red" : "blue"; }
+
+  function randInt(lo, hi){ return lo + Math.floor(Math.random()*(hi-lo+1)); }
+  function sample(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  /* =========================================================
+     MODUS: ENTDECKEN
+     ========================================================= */
+  var exVal = 7;
+  function exRender(pop){
+    exVal = Math.max(0, Math.min(state.max, exVal));
+    $("ex-num").textContent = exVal;
+    buildFrame($("ex-frame"), exVal, state.max, fiveColor, pop);
+    // Zerlegungen
+    var d = $("ex-decomp"); d.innerHTML = "";
+    if(exVal === 0){ d.innerHTML = '<div class="lbl">Null — noch nichts da.</div>'; return; }
+    var tens = Math.floor(exVal/10), ones = exVal%10;
+    function line(html, lbl){
+      var w = document.createElement("div"); w.className="row"; w.innerHTML = html;
+      var l = document.createElement("div"); l.className="lbl"; l.textContent = lbl;
+      d.appendChild(w); d.appendChild(l);
+    }
+    if(exVal > 10 || (exVal===10)){
+      line('<span class="z">'+ (tens*10) +'</span> + <span>'+ ones +'</span> = '+ exVal, "Zehner und Einer");
+    }
+    // Fünferzerlegung
+    var fives = Math.floor(exVal/5), rest5 = exVal%5;
+    if(exVal >= 5){
+      var parts = [];
+      for(var i=0;i<fives;i++) parts.push('<span class="r">5</span>');
+      if(rest5>0) parts.push('<span class="b">'+rest5+'</span>');
+      line(parts.join(" + ") + " = " + exVal, "Kraft der Fünf");
+    } else {
+      line('<span class="b">'+exVal+'</span>', restVal(exVal));
+    }
+  }
+  function restVal(n){ return "So sieht die " + n + " aus."; }
+  function exStep(n){ exVal += n; exRender(true); speak(String(Math.max(0,Math.min(state.max,exVal)))); }
+  $("ex-plus").onclick  = function(){ exStep(1); };
+  $("ex-minus").onclick = function(){ exStep(-1); };
+  Array.prototype.forEach.call(document.querySelectorAll(".quickjump button"), function(b){
+    b.onclick = function(){ exStep(parseInt(b.getAttribute("data-step"),10)); };
+  });
+
+  /* =========================================================
+     MODUS: BLITZBLICK
+     ========================================================= */
+  var flAnswer = 0, flHit = 0, flStreak = 0, flDuration = 900;
+  function flStart(){
+    $("fl-q").hidden = true; $("fl-opts").hidden = true; $("fl-fb").textContent = "";
+    flAnswer = randInt(1, state.max);
+    var area = $("fl-stagearea"); area.innerHTML = "";
+    var fr = document.createElement("div");
+    buildFrame(fr, flAnswer, state.max, fiveColor, true);
+    area.appendChild(fr);
+    // kurz zeigen, dann verbergen
+    window.setTimeout(function(){
+      var empty = document.createElement("div");
+      buildFrame(empty, 0, state.max, fiveColor, false);
+      area.innerHTML = ""; area.appendChild(empty);
+      flAsk();
+    }, flDuration);
+  }
+  function flAsk(){
+    $("fl-q").hidden = false; $("fl-opts").hidden = false;
+    var opts = [flAnswer];
+    while(opts.length < 4){
+      var cand = flAnswer + sample([-2,-1,1,2,3,-3]);
+      if(cand>=0 && cand<=state.max && opts.indexOf(cand)===-1) opts.push(cand);
+    }
+    opts.sort(function(a,b){ return a-b; });
+    var pad = $("fl-opts"); pad.innerHTML = "";
+    opts.forEach(function(v){
+      var b = document.createElement("button"); b.className="opt"; b.textContent = v;
+      b.onclick = function(){ flPick(b, v); };
+      pad.appendChild(b);
+    });
+    speak("Wie viele?");
+  }
+  function flPick(btn, v){
+    if(v === flAnswer){
+      btn.className = "opt right";
+      flHit++; flStreak++;
+      $("fl-hit").textContent = flHit; $("fl-streak").textContent = flStreak;
+      $("fl-fb").textContent = "Richtig — " + flAnswer + " auf einen Blick!"; $("fl-fb").className="feedback good";
+      speak(flAnswer + ", richtig!");
+      disablePad("fl-opts");
+      window.setTimeout(function(){ resetFlash(); flStart(); }, 1100);
+    } else {
+      btn.className = "opt wrong"; flStreak = 0; $("fl-streak").textContent = 0;
+      $("fl-fb").textContent = "Schau die Fünfer an — probier nochmal."; $("fl-fb").className="feedback bad";
+    }
+  }
+  function disablePad(id){ Array.prototype.forEach.call($(id).querySelectorAll("button"), function(b){ b.disabled=true; }); }
+  function resetFlash(){
+    $("fl-q").hidden=true; $("fl-opts").hidden=true; $("fl-fb").textContent="";
+    $("fl-stagearea").innerHTML = '<button class="btn wood" id="fl-start">Blitz starten ⚡</button>';
+    $("fl-start").onclick = flStart;
+  }
+  $("fl-start").onclick = flStart;
+
+  /* =========================================================
+     MODUS: ZAHLENHAUS  (Bündeln & Stellenwert)
+     10 Augen im Haus  ->  als 1 Auge ins nächste Haus.
+     Plus = bündeln (Übertrag), Minus = entbündeln.
+     ========================================================= */
+  var PV = {
+    value: 0, busy: false, built: false,
+    houses: [
+      { name:"Einer",     cls:"place-e" },
+      { name:"Zehner",    cls:"place-z" },
+      { name:"Hunderter", cls:"place-h" }
+    ],
+    nodes: []
+  };
+  function pvDigits(v){ return [ v%10, Math.floor(v/10)%10, Math.floor(v/100)%10 ]; }
+  function withVal(arr, i, v){ var c = arr.slice(); c[i] = v; return c; }
+
+  function pvBuild(){
+    if(PV.built) return;
+    var row = $("hs-row"); row.innerHTML = ""; PV.nodes = [];
+    // Anzeige-Reihenfolge: Hunderter, Zehner, Einer (wie geschrieben)
+    [2,1,0].forEach(function(i){
+      var h = PV.houses[i];
+      var house = document.createElement("div"); house.className = "pv-house " + h.cls;
+
+      // Großziffer dieses Hauses, flankiert von dezentem − und +
+      var head = document.createElement("div"); head.className = "pv-head";
+      var minus = document.createElement("button"); minus.className = "pv-step"; minus.type = "button";
+      minus.textContent = "−"; minus.setAttribute("aria-label", h.name + " weniger");
+      minus.onclick = (function(idx){ return function(){ pvSubAt(idx); }; })(i);
+      var big = document.createElement("div"); big.className = "pv-bignum"; big.textContent = "0";
+      var plus = document.createElement("button"); plus.className = "pv-step"; plus.type = "button";
+      plus.textContent = "+"; plus.setAttribute("aria-label", h.name + " mehr");
+      plus.onclick = (function(idx){ return function(){ pvAddAt(idx); }; })(i);
+      head.appendChild(minus); head.appendChild(big); head.appendChild(plus);
+
+      var roof = document.createElement("div"); roof.className = "pv-roof";
+      roof.innerHTML = '<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">' +
+                       '<polygon points="50,2 98,40 2,40" fill="var(--pc)"/></svg>' +
+                       '<div class="lab">' + h.name + '</div>';
+
+      var body = document.createElement("div"); body.className = "pv-body";
+      var slots = document.createElement("div"); slots.className = "pv-slots";
+      var slotEls = [];
+      for(var s=0;s<10;s++){
+        var slot = document.createElement("div");
+        var special = (s === 9);                       // das 10. Auge
+        slot.className = "pv-slot clickable" + (special ? " special":"");
+        var pip = document.createElement("div"); pip.className = "pip";
+        slot.appendChild(pip);
+        (function(hi, si, isSpecial){
+          slot.setAttribute("role","button");
+          slot.setAttribute("tabindex","0");
+          if(isSpecial){
+            slot.setAttribute("aria-label", "Haus voll machen (10) " + PV.houses[hi].name);
+            slot.setAttribute("title", "Voll machen — bündelt zu einem " +
+              (hi < 2 ? PV.houses[hi+1].name : "Tausender (nur angedeutet)"));
+            slot.onclick = function(){ pvSetTen(hi); };
+            slot.onmouseenter = function(){ pvPreview(hi, 9); };
+          } else {
+            slot.setAttribute("aria-label", (si+1) + " " + PV.houses[hi].name);
+            slot.onclick = function(){ pvSetDigit(hi, si+1); };
+            slot.onmouseenter = function(){ pvPreview(hi, si); };
+          }
+          slot.onmouseleave = function(){ pvClearPreview(hi); };
+          slot.onkeydown = function(e){
+            if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(isSpecial){ pvSetTen(hi); } else { pvSetDigit(hi, si+1); } }
+          };
+        })(i, s, special);
+        slots.appendChild(slot); slotEls.push(slot);
+      }
+      body.appendChild(slots);
+
+      house.appendChild(head); house.appendChild(roof); house.appendChild(body);
+      row.appendChild(house);
+      PV.nodes[i] = { slots: slotEls, big: big, houseEl: house };
+    });
+    PV.built = true;
+  }
+  function pvRender(digits, opts){
+    opts = opts || {};
+    for(var i=0;i<3;i++){
+      var d = digits[i], node = PV.nodes[i];
+      for(var s=0;s<10;s++){
+        var sl = node.slots[s];
+        sl.classList.toggle("on", s < d);
+        sl.classList.toggle("popin", opts.pop === i && s === d-1);
+        sl.classList.remove("preview-on","preview-off");
+      }
+      node.big.textContent = d;
+    }
+  }
+  function pvPreview(i, s){                            // Hover: zeigt, welche Augen der Klick setzt
+    if(PV.busy) return;
+    var d = pvDigits(PV.value)[i], node = PV.nodes[i];
+    for(var k=0;k<10;k++){
+      var sl = node.slots[k];
+      sl.classList.remove("preview-on","preview-off");
+      if(k <= s && k >= d) sl.classList.add("preview-on");       // würde eingeschaltet
+      else if(k > s && k < d) sl.classList.add("preview-off");   // würde ausgeschaltet
+    }
+  }
+  function pvClearPreview(i){
+    var node = PV.nodes[i];
+    for(var k=0;k<10;k++) node.slots[k].classList.remove("preview-on","preview-off");
+  }
+
+  // ---- Animation: fliegende Augen -----------------------------------------
+  function pvResolve(houseEl, varName){               // löst z.B. --pc / --pc-next zu rgb(...) auf
+    var probe = document.createElement("span");
+    probe.style.color = "var(" + varName + ")"; probe.style.display = "none";
+    houseEl.appendChild(probe);
+    var c = getComputedStyle(probe).color;
+    houseEl.removeChild(probe);
+    return c;
+  }
+  function pvCenter(rect, size){ return [ rect.left + rect.width/2 - size/2, rect.top + rect.height/2 - size/2 ]; }
+  function pvReduced(){ return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function pvFly(pairs, colorFrom, colorTo, cb){       // je Paar {from,to} ein Punkt, mit Farbwechsel
+    if(pvReduced() || !pairs.length){ window.setTimeout(cb, 40); return; }
+    var overlay = document.createElement("div"); overlay.className = "fly-overlay";
+    document.body.appendChild(overlay);
+    var dots = pairs.map(function(p){
+      var size = Math.min(p.from.width, p.from.height) * 0.78;
+      var dot = document.createElement("div"); dot.className = "fly-dot";
+      dot.style.width = dot.style.height = size + "px";
+      dot.style.background = colorFrom;
+      var f = pvCenter(p.from, size);
+      dot.style.transform = "translate(" + f[0] + "px," + f[1] + "px)";
+      overlay.appendChild(dot);
+      return { dot: dot, to: pvCenter(p.to, size) };
+    });
+    overlay.getBoundingClientRect();                   // Reflow erzwingen
+    window.requestAnimationFrame(function(){
+      dots.forEach(function(o){
+        o.dot.style.transform = "translate(" + o.to[0] + "px," + o.to[1] + "px)";
+        o.dot.style.background = colorTo;
+      });
+    });
+    window.setTimeout(function(){ overlay.remove(); cb(); }, 560);
+  }
+
+  // Bündeln: Haus i ist voll (10) -> alle Augen fahren als eines ins Haus i+1.
+  function pvHopUp(i, cb){
+    var houseEl = PV.nodes[i].houseEl;
+    houseEl.classList.add("bundling");                 // sofort alle 10 Augen in der Farbe des nächsten Hauses
+    window.setTimeout(function(){
+      var nextColor = pvResolve(houseEl, "--pc-next");
+      var srcRects = PV.nodes[i].slots.map(function(el){ return el.getBoundingClientRect(); });
+      var target = PV.nodes[i+1].slots[PV.work[i+1]].getBoundingClientRect();  // Zielplatz im nächsten Haus
+      PV.work[i] = 0; houseEl.classList.remove("bundling"); pvRender(PV.work, {});
+      var pairs = srcRects.map(function(r){ return { from:r, to:target }; });
+      pvFly(pairs, nextColor, nextColor, function(){
+        PV.work[i+1] = PV.work[i+1] + 1;
+        pvRender(PV.work, { pop: i+1 });
+        cb();
+      });
+    }, 240);
+  }
+  function pvChainUp(i, done){
+    pvHopUp(i, function(){ if(PV.work[i+1] === 10){ pvChainUp(i+1, done); } else { done(); } });
+  }
+
+  // Entbündeln: ein Auge aus Haus k -> zehn Augen im Haus k-1.
+  function pvHopDown(k, cb){
+    var hi = PV.nodes[k], lo = PV.nodes[k-1];
+    var colorFrom = pvResolve(hi.houseEl, "--pc");
+    var colorTo = pvResolve(lo.houseEl, "--pc");
+    var srcRect = hi.slots[PV.work[k]-1].getBoundingClientRect();
+    PV.work[k] = PV.work[k] - 1; pvRender(PV.work, {});
+    var pairs = lo.slots.map(function(el){ return { from: srcRect, to: el.getBoundingClientRect() }; });
+    pvFly(pairs, colorFrom, colorTo, function(){
+      PV.work[k-1] = 10; pvRender(PV.work, {}); cb();
+    });
+  }
+  function pvChainDown(k, start, done){
+    pvHopDown(k, function(){ if(k-1 > start){ pvChainDown(k-1, start, done); } else { done(); } });
+  }
+
+  function pvReadout(){
+    var d = pvDigits(PV.value);
+    $("hs-readout").innerHTML = "<b>"+d[2]+"</b> Hunderter · <b>"+d[1]+"</b> Zehner · <b>"+d[0]+"</b> Einer";
+  }
+  function pvMsg(t){ $("hs-fb").textContent = t; $("hs-fb").className = "feedback good"; }
+  function pvLock(dis){
+    PV.busy = dis;
+    $("hs-row").classList.toggle("locked", dis);
+    $("hs-reset").disabled = dis;
+  }
+  function pvFinish(){ PV.value = PV.work[0] + PV.work[1]*10 + PV.work[2]*100; pvRender(PV.work, {}); pvReadout(); pvLock(false); }
+
+  function pvSetDigit(i, digit){                       // Klick auf normales Auge n -> Ziffer = n
+    if(PV.busy) return;
+    var d = pvDigits(PV.value);
+    if(d[i] === digit) return;
+    PV.value = PV.value - d[i]*Math.pow(10,i) + digit*Math.pow(10,i);
+    pvClearPreview(i);
+    pvRender(pvDigits(PV.value), { pop: i });
+    pvReadout();
+    pvMsg(digit + " " + PV.houses[i].name + " · macht " + PV.value + ".");
+    speak(String(PV.value));
+  }
+  function pvSetTen(i){                                // Klick aufs 10. Auge -> Haus voll machen & bündeln
+    if(PV.busy) return;
+    var d = pvDigits(PV.value);
+    var nv = PV.value + (10 - d[i]) * Math.pow(10, i);
+    if(nv > 999){
+      pvMsg("Das würde über 999 gehen — dafür bräuchten wir ein Tausender-Haus! 🏘️");
+      speak("Das geht nicht, die Häuser sind voll."); return;
+    }
+    PV.work = d.slice(); PV.work[i] = 10; PV.value = nv;
+    pvClearPreview(i); pvLock(true);
+    pvRender(PV.work, { pop: i });
+    var phrase = "Voll! Zehn " + PV.houses[i].name + " werden ein " + PV.houses[i+1].name + ".";
+    pvMsg(phrase); speak(phrase);
+    window.setTimeout(function(){ pvChainUp(i, pvFinish); }, 260);
+  }
+  function pvAddAt(start){                             // + im Haus 'start'
+    if(PV.busy) return;
+    var d = pvDigits(PV.value), nv = PV.value + Math.pow(10, start);
+    if(nv > 999){
+      pvMsg("Alle drei Häuser sind voll (999). Für mehr bräuchten wir ein Tausender-Haus! 🏘️");
+      speak("Die Häuser sind voll."); return;
+    }
+    if(d[start] < 9){                                  // kein Übertrag
+      PV.value = nv;
+      pvRender(pvDigits(nv), { pop: start });
+      pvReadout(); pvMsg("Die " + nv + "."); speak(String(nv));
+      return;
+    }
+    PV.work = d.slice(); PV.work[start] = 10; PV.value = nv;
+    pvLock(true);
+    pvRender(PV.work, { pop: start });
+    var phrase = "Zehn " + PV.houses[start].name + " sind ein " + PV.houses[start+1].name + "!";
+    pvMsg(phrase); speak(phrase + " Jetzt " + nv + ".");
+    window.setTimeout(function(){ pvChainUp(start, pvFinish); }, 260);
+  }
+  function pvSubAt(start){                             // − im Haus 'start'
+    if(PV.busy) return;
+    if(PV.value < Math.pow(10, start)){ pvMsg("Im " + PV.houses[start].name + "haus ist zu wenig da."); return; }
+    var d = pvDigits(PV.value), nv = PV.value - Math.pow(10, start);
+    if(d[start] > 0){                                  // kein Entbündeln nötig
+      PV.value = nv;
+      pvRender(pvDigits(nv), { pop: start });
+      pvReadout(); pvMsg("Die " + nv + "."); speak(String(nv));
+      return;
+    }
+    PV.work = d.slice(); PV.value = nv;
+    var j = start + 1; while(PV.work[j] === 0){ j++; }
+    var phrase = "Ein " + PV.houses[j].name + " sind zehn " + PV.houses[j-1].name + "!";
+    pvLock(true); pvMsg(phrase); speak(phrase + " Jetzt " + nv + ".");
+    pvChainDown(j, start, function(){
+      PV.work[start] = PV.work[start] - 1;            // das eigentliche Minus
+      pvRender(PV.work, { pop: start });
+      window.setTimeout(pvFinish, 140);
+    });
+  }
+  function pvInit(){
+    pvBuild();
+    PV.value = 0; PV.work = [0,0,0]; pvLock(false);
+    pvRender(pvDigits(0), {}); pvReadout();
+    pvMsg("Tipp: Tippe in ein Haus oder nutz + und −.");
+  }
+  $("hs-reset").onclick = function(){ if(PV.busy) return; pvInit(); speak("Alles zurück auf Null."); };
+
+  /* =========================================================
+     MODUS: ZAHLENSTRAHL
+     ========================================================= */
+  var lnTarget = 13, lnHit = 0, lnExact = 0, lnLocked = false;
+  function lnBuildTicks(){
+    var box = $("ln-ticks"); box.innerHTML = "";
+    for(var n=0; n<=state.max; n++){
+      var t = document.createElement("div");
+      var major = (n % 5 === 0);
+      t.className = "tick" + (major ? " major":"");
+      t.style.left = (n/state.max*100) + "%";
+      if(major){
+        var lab = document.createElement("div"); lab.className="lab"; lab.textContent = n;
+        t.appendChild(lab);
+      }
+      box.appendChild(t);
+    }
+  }
+  function lnNew(){
+    lnLocked = false;
+    lnTarget = randInt(1, state.max);
+    $("ln-q").innerHTML = 'Setze die <span class="big" id="ln-target">' + lnTarget + '</span>';
+    $("ln-guess").hidden = true; $("ln-tmark").hidden = true;
+    $("ln-fb").textContent = ""; $("ln-next").hidden = true;
+    speak("Setze die " + lnTarget);
+  }
+  function lnClick(ev){
+    if(lnLocked) return;
+    var track = $("ln-track");
+    var rect = track.getBoundingClientRect();
+    var x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+    var ratio = Math.max(0, Math.min(1, x / rect.width));
+    var guess = Math.round(ratio * state.max);
+    lnLocked = true;
+    var g = $("ln-guess"); g.hidden = false;
+    g.style.left = (guess/state.max*100) + "%";
+    $("ln-cap").textContent = guess;
+    var diff = Math.abs(guess - lnTarget);
+    var fb = $("ln-fb");
+    lnHit++;
+    if(diff === 0){
+      lnExact++; fb.textContent = "Genau getroffen! 🎯"; fb.className="feedback good";
+      speak("Genau, die " + lnTarget + "!");
+    } else if(diff === 1){
+      fb.textContent = "Ganz nah! Die " + lnTarget + " ist hier."; fb.className="feedback good";
+      showTarget(); speak("Fast, hier ist die " + lnTarget);
+    } else {
+      fb.textContent = "Die " + lnTarget + " wohnt hier — bei den 5er-Marken schauen."; fb.className="feedback bad";
+      showTarget(); speak("Die " + lnTarget + " ist hier.");
+    }
+    $("ln-hit").textContent = lnHit; $("ln-exact").textContent = lnExact;
+    $("ln-next").hidden = false;
+  }
+  function showTarget(){
+    var m = $("ln-tmark"); m.hidden = false; m.style.left = (lnTarget/state.max*100) + "%";
+  }
+  $("ln-track").parentElement.addEventListener("click", lnClick);
+  $("ln-next").onclick = lnNew;
+
+  /* =========================================================
+     Reiter, Einstellungen
+     ========================================================= */
+  var tabs = { explore:"tab-explore", flash:"tab-flash", house:"tab-house", line:"tab-line" };
+  var panels = { explore:"p-explore", flash:"p-flash", house:"p-house", line:"p-line" };
+  function setMode(m){
+    state.mode = m;
+    Object.keys(tabs).forEach(function(k){
+      $(tabs[k]).setAttribute("aria-selected", k===m ? "true":"false");
+      var p = $(panels[k]);
+      if(k===m){ p.classList.add("active"); p.hidden=false; } else { p.classList.remove("active"); p.hidden=true; }
+    });
+    if("speechSynthesis" in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    if(m==="flash") resetFlash();
+    if(m==="house") pvInit();
+    if(m==="line"){ lnBuildTicks(); lnNew(); }
+    if(m==="explore") exRender(false);
+  }
+  Object.keys(tabs).forEach(function(k){ $(tabs[k]).onclick = function(){ setMode(k); }; });
+
+  function setMax(m){
+    state.max = m;
+    $("r10").setAttribute("aria-pressed", m===10 ? "true":"false");
+    $("r20").setAttribute("aria-pressed", m===20 ? "true":"false");
+    if(exVal > m) exVal = m;
+    // aktuellen Modus neu aufbauen
+    setMode(state.mode);
+  }
+  $("r10").onclick = function(){ setMax(10); };
+  $("r20").onclick = function(){ setMax(20); };
+
+  $("sound").onclick = function(){
+    state.sound = !state.sound;
+    this.setAttribute("aria-pressed", state.sound ? "true":"false");
+    this.textContent = state.sound ? "🔊" : "🔇";
+    if(!state.sound && "speechSynthesis" in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  };
+  $("theme").onclick = function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    var next = cur === "dark" ? "light" : (cur === "light" ? "dark" :
+      (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "light":"dark"));
+    document.documentElement.setAttribute("data-theme", next);
+  };
+
+  // Start
+  exRender(false);
+})();
+</script>
+</body>
+</html>
