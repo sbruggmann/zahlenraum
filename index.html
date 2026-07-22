@@ -184,9 +184,10 @@
   /* ---------- Entdecken ---------- */
   .stepper { display:flex; align-items:center; gap:12px; }
   .stepper button { width:56px; height:56px; border-radius:50%; border:1px solid var(--line-strong);
-    background:var(--card); color:var(--ink); font-size:1.8rem; font-weight:800; cursor:pointer; box-shadow:var(--shadow); line-height:1;}
+    background:var(--card); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; box-shadow:var(--shadow); line-height:1;}
   .quickjump { display:flex; gap:8px; }
   .quickjump button { font:inherit; font-weight:700; padding:7px 14px; border-radius:999px; border:1px solid var(--line-strong); background:var(--sunk); color:var(--ink); cursor:pointer; }
+  .stepper button:disabled, .quickjump button:disabled { opacity:.28; cursor:default; box-shadow:none; }
   .decomp { display:flex; flex-direction:column; gap:6px; align-items:center; }
   .decomp .row { font-family:var(--font-display); font-size:1.15rem; font-weight:700; font-variant-numeric:tabular-nums; }
   .decomp .row .r { color:var(--red); } .decomp .row .b { color:var(--blue); } .decomp .row .z { color:var(--wood); }
@@ -352,13 +353,14 @@
         <div class="bignum" id="ex-num">7</div>
         <div id="ex-frame"></div>
         <div class="stepper">
-          <button id="ex-minus" aria-label="eins weniger">−</button>
+          <button id="ex-minus" data-step="-1" aria-label="eins weniger">−1</button>
           <div class="quickjump">
-            <button data-step="5">+5</button>
-            <button data-step="10">+10</button>
             <button data-step="-5">−5</button>
+            <button data-step="-10">−10</button>
+            <button data-step="10">+10</button>
+            <button data-step="5">+5</button>
           </div>
-          <button id="ex-plus" aria-label="eins mehr">+</button>
+          <button id="ex-plus" data-step="1" aria-label="eins mehr">+1</button>
         </div>
         <div class="decomp" id="ex-decomp"></div>
       </div>
@@ -510,6 +512,7 @@
     exVal = Math.max(0, Math.min(state.max, exVal));
     $("ex-num").textContent = exVal;
     buildFrame($("ex-frame"), exVal, state.max, fiveColor, pop);
+    exUpdateButtons();
     // Zerlegungen
     var d = $("ex-decomp"); d.innerHTML = "";
     if(exVal === 0){ d.innerHTML = '<div class="lbl">Null — noch nichts da.</div>'; return; }
@@ -534,6 +537,15 @@
     }
   }
   function restVal(n){ return "So sieht die " + n + " aus."; }
+  // Button deaktivieren, wenn das Resultat unter 0 oder über den Maximalwert ginge
+  function exUpdateButtons(){
+    Array.prototype.forEach.call(document.querySelectorAll(".stepper button"), function(b){
+      var s = parseInt(b.getAttribute("data-step"), 10);
+      if(isNaN(s)) return;
+      var r = exVal + s;
+      b.disabled = (r < 0 || r > state.max);
+    });
+  }
   function exStep(n){ exVal += n; exRender(true); speak(String(Math.max(0,Math.min(state.max,exVal)))); }
   $("ex-plus").onclick  = function(){ exStep(1); };
   $("ex-minus").onclick = function(){ exStep(-1); };
