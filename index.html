@@ -63,6 +63,7 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display:none !important; }
   body {
     margin:0; background:var(--paper); color:var(--ink);
     font-family:var(--font-body);
@@ -233,7 +234,25 @@
   .pv-slot.special.on { border-color:transparent; box-shadow:0 0 0 3px var(--pc-next); }
   .pv-slot.special.on .pip { background:var(--pc-next); }
   .pv-house.place-h .pv-slot.special { opacity:.5; }   /* Tausender nur angedeutet */
-  .pv-slot.popin .pip { animation:pop .3s ease; }
+  /* Hinzufügen: das Auge kommt von rechts aus dem Leeren hereingeschoben und blendet ein */
+  .pv-slot.popin .pip  { animation:slidein .7s cubic-bezier(.2,.7,.3,1); }
+  /* Wegnehmen: das Auge rutscht nach rechts ins Leere und verblasst */
+  .pv-slot.popout .pip { animation:slideout .7s cubic-bezier(.5,0,.9,.4) forwards; }
+  @keyframes slidein  { 0%{transform:translateX(120%) scale(.7); opacity:0;} 60%{opacity:1;} 100%{transform:translateX(0) scale(1); opacity:1;} }
+  @keyframes slideout { 0%{transform:translateX(0) scale(1); opacity:1;} 40%{opacity:1;} 100%{transform:translateX(120%) scale(.7); opacity:0;} }
+
+  /* Expose: beim Bündeln/Entbündeln werden unbeteiligte Häuser abgedunkelt,
+     das aktive Haus bleibt hell und hebt sich leicht — der Blick geht dorthin */
+  .pv-house { transition: opacity .45s ease, transform .45s ease; }
+  .pv-row.pv-exposing .pv-house { opacity:.28; }
+  .pv-row.pv-exposing .pv-house.pv-focus { opacity:1; transform: translateY(-3px) scale(1.02); }
+  @media (prefers-reduced-motion: reduce){ .pv-house { transition:none; } }
+
+  /* Phantom-Reihen rechts vom 1er-Haus (nur beim Rechnen): zeigen den 2. Operanden.
+     Zwei 5er-Reihen wie ein Hausinneres, aber ohne Haus/Rahmen. */
+  .pv-phantom { width:clamp(84px,22vw,132px); display:none; opacity:0; transition:opacity .4s ease; --pc:var(--muted); }
+  .pv-phantom.vis { opacity:1; }
+  .pv-phantom .pv-body.ph-body { border-color:transparent; background:transparent; }
   /* Bündeln: alle 10 Augen nehmen sofort die Farbe des nächsten Hauses an */
   .pv-house.bundling .pv-slot.on .pip { background:var(--pc-next); }
   .pv-slot.special.clickable:hover { border-color:var(--pc-next); }
@@ -241,7 +260,7 @@
   /* fliegende Augen (Bündeln / Entbündeln) */
   .fly-overlay { position:fixed; inset:0; pointer-events:none; z-index:9999; }
   .fly-dot { position:fixed; left:0; top:0; border-radius:50%; box-shadow:inset 0 -2px 0 rgba(0,0,0,.12);
-    transition:transform .52s cubic-bezier(.35,0,.2,1), background .4s ease; will-change:transform; }
+    transition:transform 1s cubic-bezier(.35,0,.2,1), background .75s ease; will-change:transform; }
   @media (prefers-reduced-motion: reduce){ .fly-dot { transition:none; } }
   #hs-reset { font-size:.9rem; padding:9px 18px; }
   .btn:disabled { opacity:.45; cursor:default; }
@@ -254,6 +273,30 @@
   .parents[open] summary { margin-bottom:8px; }
   .parents p { margin:.5em 0; }
   .parents strong { color:var(--ink); }
+
+  /* ---------- Zahlenhaus: Spiele ---------- */
+  .hs-modeseg { margin:0 auto 4px; }
+  .hs-tiles { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    width:100%; max-width:640px; margin:14px auto 0; }
+  .hs-tile { text-align:left; cursor:pointer; border:1px solid var(--line-strong); background:var(--card);
+    border-radius:16px; padding:16px 18px; box-shadow:var(--shadow); color:var(--ink); font:inherit;
+    display:flex; flex-direction:column; gap:6px; transition:transform .08s; }
+  .hs-tile:hover { transform:translateY(-2px); }
+  .hs-tile .tt { font-family:var(--font-display); font-weight:800; font-size:1.12rem; display:flex; align-items:center; gap:8px; }
+  .hs-tile .stars { color:var(--amber); font-size:.85rem; letter-spacing:1px; }
+  .hs-tile .td { color:var(--muted); font-size:.85rem; line-height:1.35; }
+  .hs-gamebar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center; width:100%; }
+  .hs-mission { font-family:var(--font-display); font-weight:800; font-size:1.08rem; }
+  .hs-progress { color:var(--muted); font-weight:700; font-size:.95rem; font-variant-numeric:tabular-nums; }
+  .hs-progress b { color:var(--ink); }
+  .hs-task { font-family:var(--font-display); font-weight:700; font-size:clamp(1.1rem,3.4vw,1.45rem); text-align:center; }
+  .hs-task .big { color:var(--wood); font-size:1.25em; font-weight:800; }
+  #hs-chips .opt.right { background:var(--green); border-color:var(--green); color:#fff; animation:pop .3s ease; }
+  #hs-chips .opt.wrong { background:var(--red); border-color:var(--red); color:#fff; animation:shake .35s; }
+  /* Interaktionsbereich (Frage + Chips): feste Höhe, damit beim Ein-/Ausblenden nichts springt */
+  #hs-interact { display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; }
+  #hs-interact.hs-reserve { min-height:120px; justify-content:center; }
+  #hs-interact #hs-chips { margin:0; }
 
   /* ---------- Zahlenstrahl ---------- */
   .numberline { width:100%; padding:40px 6px 30px; user-select:none; cursor:pointer; }
@@ -338,11 +381,45 @@
     <!-- ZAHLENHAUS (Bündeln & Stellenwert) -->
     <section class="panel" id="p-house" role="tabpanel" aria-labelledby="tab-house" hidden>
       <p class="hint"><b>Zahlenhaus.</b> Ist ein Haus mit 10 Augen voll, werden sie gebündelt und ziehen als <b>ein</b> Auge ins nächste Haus. So wächst die Zahl in Bündeln — nicht durchs Zählen.</p>
-      <div class="center">
+
+      <div class="seg hs-modeseg" role="group" aria-label="Zahlenhaus-Modus" style="display:flex; justify-content:center;">
+        <button id="hs-mode-free" aria-pressed="true">🔎&nbsp;Entdecken</button>
+        <button id="hs-mode-play" aria-pressed="false">🎮&nbsp;Spielen</button>
+      </div>
+
+      <!-- Spiel-Auswahl -->
+      <div id="hs-chooser" hidden>
+        <div class="hs-tiles">
+          <button class="hs-tile" data-game="hunt">
+            <span class="tt">🎯 Bündel-Jagd <span class="stars">⭐</span></span>
+            <span class="td">Sammle Bündel: Wie viele Augen fehlen bis zum vollen Haus?</span>
+          </button>
+          <button class="hs-tile" data-game="build">
+            <span class="tt">🏗️ Zahl bauen <span class="stars">⭐⭐</span></span>
+            <span class="td">Bau die genannte Zahl — clever mit Zehnern statt einzeln.</span>
+          </button>
+          <button class="hs-tile" data-game="calc">
+            <span class="tt">➕ Rechnen <span class="stars">⭐⭐⭐</span></span>
+            <span class="td">Plus und Minus mit Übertrag — sieh, wie gebündelt wird.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="center" id="hs-play">
+        <div class="hs-gamebar" id="hs-gamebar" hidden>
+          <button class="btn ghost" id="hs-back" style="font-size:.9rem; padding:9px 16px;">← Spiele</button>
+          <span class="hs-mission" id="hs-mission"></span>
+          <span class="hs-progress" id="hs-progress"></span>
+        </div>
+        <div id="hs-interact">
+          <div class="hs-task" id="hs-task" hidden></div>
+          <div class="pad" id="hs-chips" hidden></div>
+        </div>
         <div class="pv-row" id="hs-row"></div>
         <div class="pv-readout" id="hs-readout"><b>0</b> Hunderter · <b>0</b> Zehner · <b>0</b> Einer</div>
         <div class="feedback good" id="hs-fb">Tipp: Tippe in ein Haus oder nutz + und −.</div>
         <button class="btn ghost" id="hs-reset">Auf 0 zurück</button>
+        <button class="btn wood" id="hs-next" hidden>Weiter →</button>
       </div>
     </section>
 
@@ -550,11 +627,11 @@
       var head = document.createElement("div"); head.className = "pv-head";
       var minus = document.createElement("button"); minus.className = "pv-step"; minus.type = "button";
       minus.textContent = "−"; minus.setAttribute("aria-label", h.name + " weniger");
-      minus.onclick = (function(idx){ return function(){ pvSubAt(idx); }; })(i);
+      minus.onclick = (function(idx){ return function(){ PV.handlers.onSub(idx); }; })(i);
       var big = document.createElement("div"); big.className = "pv-bignum"; big.textContent = "0";
       var plus = document.createElement("button"); plus.className = "pv-step"; plus.type = "button";
       plus.textContent = "+"; plus.setAttribute("aria-label", h.name + " mehr");
-      plus.onclick = (function(idx){ return function(){ pvAddAt(idx); }; })(i);
+      plus.onclick = (function(idx){ return function(){ PV.handlers.onAdd(idx); }; })(i);
       head.appendChild(minus); head.appendChild(big); head.appendChild(plus);
 
       var roof = document.createElement("div"); roof.className = "pv-roof";
@@ -578,16 +655,16 @@
             slot.setAttribute("aria-label", "Haus voll machen (10) " + PV.houses[hi].name);
             slot.setAttribute("title", "Voll machen — bündelt zu einem " +
               (hi < 2 ? PV.houses[hi+1].name : "Tausender (nur angedeutet)"));
-            slot.onclick = function(){ pvSetTen(hi); };
+            slot.onclick = function(){ PV.handlers.onSpecial(hi); };
             slot.onmouseenter = function(){ pvPreview(hi, 9); };
           } else {
             slot.setAttribute("aria-label", (si+1) + " " + PV.houses[hi].name);
-            slot.onclick = function(){ pvSetDigit(hi, si+1); };
+            slot.onclick = function(){ PV.handlers.onSlot(hi, si+1); };
             slot.onmouseenter = function(){ pvPreview(hi, si); };
           }
           slot.onmouseleave = function(){ pvClearPreview(hi); };
           slot.onkeydown = function(e){
-            if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(isSpecial){ pvSetTen(hi); } else { pvSetDigit(hi, si+1); } }
+            if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(isSpecial){ PV.handlers.onSpecial(hi); } else { PV.handlers.onSlot(hi, si+1); } }
           };
         })(i, s, special);
         slots.appendChild(slot); slotEls.push(slot);
@@ -598,6 +675,25 @@
       row.appendChild(house);
       PV.nodes[i] = { slots: slotEls, big: big, houseEl: house };
     });
+
+    // Phantom-Reihen (2×5) rechts vom Einerhaus — zeigen beim Rechnen den 2. Operanden.
+    var ph = document.createElement("div"); ph.className = "pv-phantom";
+    var phHead = document.createElement("div"); phHead.className = "pv-head"; phHead.style.visibility = "hidden";
+    phHead.innerHTML = '<span class="pv-step">−</span><span class="pv-bignum">0</span><span class="pv-step">+</span>';
+    var phRoof = document.createElement("div"); phRoof.className = "pv-roof"; phRoof.style.visibility = "hidden";
+    var phBody = document.createElement("div"); phBody.className = "pv-body ph-body";
+    var phSlots = document.createElement("div"); phSlots.className = "pv-slots";
+    var phEls = [];
+    for(var ps=0; ps<10; ps++){
+      var pslot = document.createElement("div"); pslot.className = "pv-slot";
+      var ppip = document.createElement("div"); ppip.className = "pip";
+      pslot.appendChild(ppip); phSlots.appendChild(pslot); phEls.push(pslot);
+    }
+    phBody.appendChild(phSlots);
+    ph.appendChild(phHead); ph.appendChild(phRoof); ph.appendChild(phBody);
+    row.appendChild(ph);
+    PV.phantom = { el: ph, slots: phEls };
+
     PV.built = true;
   }
   function pvRender(digits, opts){
@@ -608,13 +704,14 @@
         var sl = node.slots[s];
         sl.classList.toggle("on", s < d);
         sl.classList.toggle("popin", opts.pop === i && s === d-1);
-        sl.classList.remove("preview-on","preview-off");
+        sl.classList.remove("preview-on","preview-off","popout");
       }
       node.big.textContent = d;
     }
   }
   function pvPreview(i, s){                            // Hover: zeigt, welche Augen der Klick setzt
     if(PV.busy) return;
+    if(typeof HS !== "undefined" && HS.game === "calc") return;  // im Rechnen-Spiel läuft alles über den Knopf
     var d = pvDigits(PV.value)[i], node = PV.nodes[i];
     for(var k=0;k<10;k++){
       var sl = node.slots[k];
@@ -639,7 +736,8 @@
   }
   function pvCenter(rect, size){ return [ rect.left + rect.width/2 - size/2, rect.top + rect.height/2 - size/2 ]; }
   function pvReduced(){ return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
-  function pvFly(pairs, colorFrom, colorTo, cb){       // je Paar {from,to} ein Punkt, mit Farbwechsel
+  function pvFly(pairs, colorFrom, colorTo, cb, opts){  // je Paar {from,to} ein Punkt, mit Farbwechsel
+    opts = opts || {};
     if(pvReduced() || !pairs.length){ window.setTimeout(cb, 40); return; }
     var overlay = document.createElement("div"); overlay.className = "fly-overlay";
     document.body.appendChild(overlay);
@@ -648,6 +746,8 @@
       var dot = document.createElement("div"); dot.className = "fly-dot";
       dot.style.width = dot.style.height = size + "px";
       dot.style.background = colorFrom;
+      // Entbündeln: Farbe während des Flugs halten, erst kurz vor Ankunft wechseln
+      if(opts.morphAtArrival){ dot.style.transition = "transform 1s cubic-bezier(.35,0,.2,1), background .24s ease .72s"; }
       var f = pvCenter(p.from, size);
       dot.style.transform = "translate(" + f[0] + "px," + f[1] + "px)";
       overlay.appendChild(dot);
@@ -660,12 +760,95 @@
         o.dot.style.background = colorTo;
       });
     });
-    window.setTimeout(function(){ overlay.remove(); cb(); }, 560);
+    window.setTimeout(function(){ overlay.remove(); cb(); }, 1050);
+  }
+  // Nicht-blockierendes Wegnehmen: ein „Geist"-Punkt gleitet nach rechts hinaus und verblasst,
+  // während das Haus sofort schon den neuen Stand zeigt (analog zum sofortigen Hinzufügen).
+  function pvGhostOut(rect, color){
+    if(pvReduced() || !rect) return;
+    var size = Math.min(rect.width, rect.height) * 0.78;
+    var overlay = document.createElement("div"); overlay.className = "fly-overlay";
+    var g = document.createElement("div"); g.className = "fly-dot";
+    g.style.width = g.style.height = size + "px";
+    g.style.background = color;
+    g.style.transition = "transform .6s cubic-bezier(.5,0,.9,.4), opacity .6s ease";
+    var cx = rect.left + rect.width/2 - size/2, cy = rect.top + rect.height/2 - size/2;
+    g.style.transform = "translate(" + cx + "px," + cy + "px)";
+    overlay.appendChild(g); document.body.appendChild(overlay);
+    overlay.getBoundingClientRect();
+    window.requestAnimationFrame(function(){
+      g.style.transform = "translate(" + (cx + size*1.35) + "px," + cy + "px)";
+      g.style.opacity = "0";
+    });
+    window.setTimeout(function(){ overlay.remove(); }, 640);
+  }
+  function pvRemoveEye(i, s, cb){                       // ein Auge sichtbar wegnehmen (schrumpfen/verblassen), dann cb
+    var sl = PV.nodes[i].slots[s];
+    if(pvReduced() || !sl){ window.setTimeout(cb, 20); return; }
+    sl.classList.add("popout");
+    window.setTimeout(function(){ sl.classList.remove("popout"); cb(); }, 740);
+  }
+  // Expose: aktive Häuser hervorheben, unbeteiligte abdunkeln
+  function pvExpose(indices){
+    if(PV.exposeTimer){ window.clearTimeout(PV.exposeTimer); PV.exposeTimer=null; }
+    $("hs-row").classList.add("pv-exposing");
+    PV.nodes.forEach(function(n, idx){ n.houseEl.classList.toggle("pv-focus", indices.indexOf(idx)!==-1); });
+  }
+  function pvUnexpose(){
+    if(PV.exposeTimer){ window.clearTimeout(PV.exposeTimer); PV.exposeTimer=null; }
+    $("hs-row").classList.remove("pv-exposing");
+    PV.nodes.forEach(function(n){ n.houseEl.classList.remove("pv-focus"); });
+  }
+  function pvExposeBrief(indices, ms){ pvExpose(indices); PV.exposeTimer = window.setTimeout(pvUnexpose, ms); }
+
+  // ---- Phantom-Reihen (2. Operand beim Rechnen) ----------------------------
+  function phReserve(on){                              // Platz reservieren (Häuser rücken), Inhalt unsichtbar
+    if(!PV.phantom) return;
+    PV.phantom.el.style.display = on ? "block" : "none";
+    PV.phantom.el.classList.remove("vis");
+    PV.phantom.slots.forEach(function(sl){ sl.classList.remove("on"); });
+  }
+  function phActivate(active){                          // beim Rechnen einblenden, `active` Punkte zeigen
+    PV.phantom.slots.forEach(function(sl, i){ sl.classList.toggle("on", i < active); });
+    PV.phantom.el.classList.add("vis");
+  }
+  function phDeactivateThen(cb){                        // wieder ausblenden, dann cb
+    PV.phantom.el.classList.remove("vis");
+    window.setTimeout(function(){ PV.phantom.slots.forEach(function(sl){ sl.classList.remove("on"); }); cb(); }, 420);
+  }
+  // Punkte aus der Phantomreihe ins Einerhaus schieben (Plus)
+  function migratePhantomToEiner(phStart, count, einerStart, colorFrom, colorTo, cb){
+    if(count <= 0){ cb(); return; }
+    var src=[], dst=[];
+    for(var k=0;k<count;k++){ src.push(PV.phantom.slots[phStart+k]); dst.push(PV.nodes[0].slots[einerStart+k]); }
+    var sr = src.map(function(s){ return s.getBoundingClientRect(); });
+    var dr = dst.map(function(s){ return s.getBoundingClientRect(); });
+    src.forEach(function(s){ s.classList.remove("on"); });        // verlassen die Phantomreihe
+    var pairs = sr.map(function(r,i){ return { from:r, to:dr[i] }; });
+    pvFly(pairs, colorFrom, colorTo, function(){
+      PV.work[0] = einerStart + count; pvRender(PV.work, {});      // kommen im Einerhaus an
+      cb();
+    }, { morphAtArrival:true });
+  }
+  // Punkte aus dem Einerhaus in die Phantomreihe schieben (Minus)
+  function migrateEinerToPhantom(count, phStart, colorFrom, colorTo, cb){
+    if(count <= 0){ cb(); return; }
+    var einerCount = PV.work[0], src=[], dst=[];
+    for(var k=0;k<count;k++){ src.push(PV.nodes[0].slots[einerCount-1-k]); dst.push(PV.phantom.slots[phStart+k]); }
+    var sr = src.map(function(s){ return s.getBoundingClientRect(); });
+    var dr = dst.map(function(s){ return s.getBoundingClientRect(); });
+    PV.work[0] = einerCount - count; pvRender(PV.work, {});        // verlassen das Einerhaus
+    var pairs = sr.map(function(r,i){ return { from:r, to:dr[i] }; });
+    pvFly(pairs, colorFrom, colorTo, function(){
+      dst.forEach(function(s){ s.classList.add("on"); });          // kommen in der Phantomreihe an
+      cb();
+    }, { morphAtArrival:true });
   }
 
   // Bündeln: Haus i ist voll (10) -> alle Augen fahren als eines ins Haus i+1.
   function pvHopUp(i, cb){
     var houseEl = PV.nodes[i].houseEl;
+    pvExpose([i, i+1]);                                // Blick auf Quell- und Zielhaus lenken
     houseEl.classList.add("bundling");                 // sofort alle 10 Augen in der Farbe des nächsten Hauses
     window.setTimeout(function(){
       var nextColor = pvResolve(houseEl, "--pc-next");
@@ -678,7 +861,7 @@
         pvRender(PV.work, { pop: i+1 });
         cb();
       });
-    }, 240);
+    }, 520);
   }
   function pvChainUp(i, done){
     pvHopUp(i, function(){ if(PV.work[i+1] === 10){ pvChainUp(i+1, done); } else { done(); } });
@@ -687,14 +870,17 @@
   // Entbündeln: ein Auge aus Haus k -> zehn Augen im Haus k-1.
   function pvHopDown(k, cb){
     var hi = PV.nodes[k], lo = PV.nodes[k-1];
+    pvExpose([k, k-1]);                                // Blick auf Quell- und Zielhaus lenken
     var colorFrom = pvResolve(hi.houseEl, "--pc");
     var colorTo = pvResolve(lo.houseEl, "--pc");
     var srcRect = hi.slots[PV.work[k]-1].getBoundingClientRect();
     PV.work[k] = PV.work[k] - 1; pvRender(PV.work, {});
     var pairs = lo.slots.map(function(el){ return { from: srcRect, to: el.getBoundingClientRect() }; });
+    // Ein 10er-Punkt wird zu 10 tieferen Punkten: in der Farbe des höheren Hauses losfliegen,
+    // erst an den Zielpositionen die Farbe des tieferen Hauses annehmen.
     pvFly(pairs, colorFrom, colorTo, function(){
       PV.work[k-1] = 10; pvRender(PV.work, {}); cb();
-    });
+    }, { morphAtArrival: true });
   }
   function pvChainDown(k, start, done){
     pvHopDown(k, function(){ if(k-1 > start){ pvChainDown(k-1, start, done); } else { done(); } });
@@ -710,7 +896,7 @@
     $("hs-row").classList.toggle("locked", dis);
     $("hs-reset").disabled = dis;
   }
-  function pvFinish(){ PV.value = PV.work[0] + PV.work[1]*10 + PV.work[2]*100; pvRender(PV.work, {}); pvReadout(); pvLock(false); }
+  function pvFinish(){ PV.value = PV.work[0] + PV.work[1]*10 + PV.work[2]*100; pvRender(PV.work, {}); pvReadout(); pvUnexpose(); pvLock(false); if(PV.afterResolve){ PV.afterResolve(); } }
 
   function pvSetDigit(i, digit){                       // Klick auf normales Auge n -> Ziffer = n
     if(PV.busy) return;
@@ -722,6 +908,7 @@
     pvReadout();
     pvMsg(digit + " " + PV.houses[i].name + " · macht " + PV.value + ".");
     speak(String(PV.value));
+    pvExposeBrief([i], 950);
   }
   function pvSetTen(i){                                // Klick aufs 10. Auge -> Haus voll machen & bündeln
     if(PV.busy) return;
@@ -736,7 +923,7 @@
     pvRender(PV.work, { pop: i });
     var phrase = "Voll! Zehn " + PV.houses[i].name + " werden ein " + PV.houses[i+1].name + ".";
     pvMsg(phrase); speak(phrase);
-    window.setTimeout(function(){ pvChainUp(i, pvFinish); }, 260);
+    window.setTimeout(function(){ pvChainUp(i, pvFinish); }, 480);
   }
   function pvAddAt(start){                             // + im Haus 'start'
     if(PV.busy) return;
@@ -749,6 +936,7 @@
       PV.value = nv;
       pvRender(pvDigits(nv), { pop: start });
       pvReadout(); pvMsg("Die " + nv + "."); speak(String(nv));
+      pvExposeBrief([start], 950);
       return;
     }
     PV.work = d.slice(); PV.work[start] = 10; PV.value = nv;
@@ -756,16 +944,21 @@
     pvRender(PV.work, { pop: start });
     var phrase = "Zehn " + PV.houses[start].name + " sind ein " + PV.houses[start+1].name + "!";
     pvMsg(phrase); speak(phrase + " Jetzt " + nv + ".");
-    window.setTimeout(function(){ pvChainUp(start, pvFinish); }, 260);
+    window.setTimeout(function(){ pvChainUp(start, pvFinish); }, 480);
   }
   function pvSubAt(start){                             // − im Haus 'start'
     if(PV.busy) return;
     if(PV.value < Math.pow(10, start)){ pvMsg("Im " + PV.houses[start].name + "haus ist zu wenig da."); return; }
     var d = pvDigits(PV.value), nv = PV.value - Math.pow(10, start);
-    if(d[start] > 0){                                  // kein Entbündeln nötig
+    if(d[start] > 0){                                  // kein Entbündeln nötig — nicht blockierend
+      var slot = PV.nodes[start].slots[d[start]-1];     // oberstes Auge
+      var rect = slot.getBoundingClientRect();
+      var color = getComputedStyle(slot.querySelector(".pip")).backgroundColor;
       PV.value = nv;
-      pvRender(pvDigits(nv), { pop: start });
+      pvRender(pvDigits(nv), {});                       // Stand sofort aktualisieren
       pvReadout(); pvMsg("Die " + nv + "."); speak(String(nv));
+      pvExposeBrief([start], 950);
+      pvGhostOut(rect, color);                          // Auge gleitet unabhängig nach rechts hinaus
       return;
     }
     PV.work = d.slice(); PV.value = nv;
@@ -773,18 +966,348 @@
     var phrase = "Ein " + PV.houses[j].name + " sind zehn " + PV.houses[j-1].name + "!";
     pvLock(true); pvMsg(phrase); speak(phrase + " Jetzt " + nv + ".");
     pvChainDown(j, start, function(){
-      PV.work[start] = PV.work[start] - 1;            // das eigentliche Minus
-      pvRender(PV.work, { pop: start });
-      window.setTimeout(pvFinish, 140);
+      // Nach dem Entbündeln stehen 10 Punkte im tieferen Haus — jetzt den einen abgezogenen sichtbar wegnehmen.
+      pvExpose([start]);
+      pvRemoveEye(start, PV.work[start]-1, function(){
+        PV.work[start] = PV.work[start] - 1;          // das eigentliche Minus
+        pvRender(PV.work, {});
+        window.setTimeout(pvFinish, 90);
+      });
     });
   }
+  var FREE_HANDLERS = {
+    onSlot:    function(hi, d){ pvSetDigit(hi, d); },
+    onSpecial: function(hi){ pvSetTen(hi); },
+    onAdd:     function(hi){ pvAddAt(hi); },
+    onSub:     function(hi){ pvSubAt(hi); }
+  };
   function pvInit(){
     pvBuild();
+    PV.handlers = FREE_HANDLERS; PV.afterResolve = null;
     PV.value = 0; PV.work = [0,0,0]; pvLock(false);
     pvRender(pvDigits(0), {}); pvReadout();
     pvMsg("Tipp: Tippe in ein Haus oder nutz + und −.");
   }
   $("hs-reset").onclick = function(){ if(PV.busy) return; pvInit(); speak("Alles zurück auf Null."); };
+
+  /* =========================================================
+     MODUS: ZAHLENHAUS — SPIELE
+     Umschaltbar: freier Sandkasten (oben) ODER drei Spiele.
+     Alle Spiele nutzen denselben Häuser-/Bündel-Kern (pvBuild,
+     pvRender, pvChainUp/Down, pvFly). Jedes Spiel installiert nur
+     eigene PV.handlers + optional PV.afterResolve (Hook nach dem
+     Bündeln/Entbündeln).
+     ========================================================= */
+  var HS = {
+    mode: "free", game: null,
+    hunt:  { feeder:0, target:3, got:0, level:1 },
+    build: { target:0, level:1, einerPlus:0, done:0 },
+    calc:  { op:"+", a:0, b:0, res:0, level:1, done:0, predicted:false }
+  };
+  function hsShow(el, on){ if(el) el.hidden = !on; }
+  function hsClearChips(){ var p=$("hs-chips"); p.innerHTML=""; hsShow(p,false); }
+  function hsChips(list, onPick){
+    var p=$("hs-chips"); p.innerHTML=""; hsShow(p, list.length>0);
+    list.forEach(function(v){
+      var b=document.createElement("button"); b.className="opt"; b.type="button"; b.textContent=v;
+      b.onclick=function(){ onPick(v, b); };
+      p.appendChild(b);
+    });
+  }
+  function hsShuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+  function hsDistractors(correct, n, lo, hi, steps){
+    var out=[correct];
+    var guard=0;
+    while(out.length < n && guard++ < 50){
+      var c = correct + sample(steps);
+      if(c>=lo && c<=hi && out.indexOf(c)===-1) out.push(c);
+    }
+    return hsShuffle(out);
+  }
+  function hsInstant(v, pop){ PV.value=v; pvRender(pvDigits(v), (pop!=null?{pop:pop}:{})); pvReadout(); }
+  function hsSetVal(v, digits, pop){ PV.value=v; pvRender(digits, (pop!=null?{pop:pop}:{})); pvReadout(); }
+
+  function hsSetView(view){                            // 'free' | 'chooser' | 'game'
+    hsShow($("hs-chooser"), view==="chooser");
+    $("hs-play").style.display = (view==="chooser") ? "none" : "flex";
+    hsShow($("hs-gamebar"), view==="game");
+    hsShow($("hs-reset"), view==="free");
+    if(view!=="game"){ hsShow($("hs-next"),false); hsClearChips(); hsShow($("hs-task"),false); $("hs-interact").classList.remove("hs-reserve"); phReserve(false); }
+  }
+  function hsCancelSpeech(){ if("speechSynthesis" in window){ try{ window.speechSynthesis.cancel(); }catch(e){} } }
+
+  function hsModeFree(){
+    HS.mode="free"; HS.game=null;
+    $("hs-mode-free").setAttribute("aria-pressed","true");
+    $("hs-mode-play").setAttribute("aria-pressed","false");
+    hsSetView("free"); pvInit();
+  }
+  function hsModePlay(){
+    HS.mode="play"; HS.game=null;
+    $("hs-mode-free").setAttribute("aria-pressed","false");
+    $("hs-mode-play").setAttribute("aria-pressed","true");
+    hsSetView("chooser"); hsCancelSpeech();
+  }
+  function hsBackToChooser(){ HS.game=null; hsSetView("chooser"); hsCancelSpeech(); }
+  function hsEnter(){ pvBuild(); hsModeFree(); }      // Reiter „Zahlenhaus" betreten
+
+  function hsStartGame(g){
+    pvBuild(); HS.mode="play"; HS.game=g; hsSetView("game");
+    phReserve(g==="calc");
+    if(g==="hunt") huntStart(); else if(g==="build") buildStart(); else calcStart();
+  }
+
+  /* ---------- Spiel B: Bündel-Jagd ---------------------------------------
+     Ziel: den Zehnerübertrag ernten. Kern: „Wie viele fehlen bis 10?"
+     (Zerlegung der 10). Richtige Antwort füllt auf und bündelt. ------------ */
+  var HUNT_HANDLERS = {
+    onSlot: function(hi, d){
+      if(PV.busy) return; var f=HS.hunt.feeder;
+      if(hi!==f){ pvMsg("Füll das " + PV.houses[f].name + "haus."); return; }
+      var cur=pvDigits(PV.value).slice(); cur[f]=d;
+      hsSetVal(cur[0]+cur[1]*10+cur[2]*100, cur, f);
+      huntAsk();
+    },
+    onSpecial: function(hi){ if(PV.busy) return; if(hi!==HS.hunt.feeder) return; huntBundle(); },
+    onAdd: function(hi){
+      if(PV.busy) return; var f=HS.hunt.feeder; if(hi!==f) return;
+      var cur=pvDigits(PV.value)[f]; if(cur>=9){ huntBundle(); return; } HUNT_HANDLERS.onSlot(f, cur+1);
+    },
+    onSub: function(hi){
+      if(PV.busy) return; var f=HS.hunt.feeder; if(hi!==f) return;
+      var cur=pvDigits(PV.value)[f]; if(cur<=0) return; HUNT_HANDLERS.onSlot(f, cur-1);
+    }
+  };
+  function huntProgress(){ $("hs-progress").innerHTML = "Bündel: <b>"+HS.hunt.got+"</b> / "+HS.hunt.target; }
+  function huntStart(){
+    PV.handlers = HUNT_HANDLERS; PV.afterResolve = null;
+    $("hs-interact").classList.add("hs-reserve");
+    var lv=HS.hunt.level;
+    HS.hunt.feeder = lv>=2 ? 1 : 0;
+    HS.hunt.target = lv>=2 ? 2 : 3;
+    HS.hunt.got = 0;
+    pvLock(false); hsInstant(0);
+    var bundleName = PV.houses[HS.hunt.feeder+1].name;
+    $("hs-mission").textContent = "🎯 Ernte " + HS.hunt.target + " " + bundleName + "-Bündel";
+    huntProgress(); hsShow($("hs-next"),false);
+    pvMsg("Füll das " + PV.houses[HS.hunt.feeder].name + "haus bis 10 — dann wird gebündelt!");
+    huntSeed();
+  }
+  function huntSeed(){
+    if(HS.hunt.got >= HS.hunt.target) return;
+    var f=HS.hunt.feeder, cur=pvDigits(PV.value).slice();
+    cur[f]=randInt(3,8);
+    hsSetVal(cur[0]+cur[1]*10+cur[2]*100, cur, f);
+    huntAsk();
+  }
+  function huntAsk(){
+    var f=HS.hunt.feeder, cur=pvDigits(PV.value)[f];
+    if(cur<=0 || cur>=10){ hsClearChips(); hsShow($("hs-task"),false); return; }
+    var need=10-cur;
+    hsShow($("hs-task"),true);
+    $("hs-task").innerHTML = "Wie viele " + PV.houses[HS.hunt.feeder].name + " fehlen bis zum Bündel? <span class='big'>"+cur+"</span> und … ?";
+    hsChips(hsDistractors(need,3,1,9,[-2,-1,1,2]), function(v, btn){
+      if(PV.busy) return;
+      if(v===need){ btn.className="opt right"; hsClearChips(); hsShow($("hs-task"),false); huntBundle(); }
+      else { btn.className="opt wrong"; pvMsg("Fast — schau die Fünfer: "+cur+" und wie viele sind 10?"); }
+    });
+    speak("Wie viele fehlen bis zehn?");
+  }
+  function huntBundle(){
+    var f=HS.hunt.feeder, d=pvDigits(PV.value);
+    hsClearChips(); hsShow($("hs-task"),false);
+    PV.work=d.slice(); PV.work[f]=10; PV.value = PV.value + (10-d[f]);
+    pvLock(true); pvRender(PV.work,{pop:f});
+    var phrase = "Voll! Zehn " + PV.houses[f].name + " werden ein " + PV.houses[f+1].name + ".";
+    pvMsg(phrase); speak(phrase);
+    window.setTimeout(function(){
+      pvChainUp(f, function(){
+        pvFinish();
+        HS.hunt.got++; huntProgress();
+        if(HS.hunt.got >= HS.hunt.target){ huntWin(); }
+        else { window.setTimeout(huntSeed, 480); }
+      });
+    }, 260);
+  }
+  function huntWin(){
+    var msg = HS.hunt.level>=2 ? "Geschafft — du hast Hunderter gebündelt! 🎉" : "Super, alle Bündel geerntet! 🎉";
+    pvMsg(msg); speak(msg);
+    hsShow($("hs-next"),true);
+    $("hs-next").textContent = HS.hunt.level>=2 ? "Nochmal 🎯" : "Schwerer 🎯";
+  }
+
+  /* ---------- Spiel A: Zahl bauen ----------------------------------------
+     Ziel nennen, Kind baut. „Kluger Weg"-Stern, wenn Zehner nicht
+     durch viele Einzel-Einer zusammengezählt wurden. --------------------- */
+  var FROZEN_HANDLERS = { onSlot:function(){}, onSpecial:function(){}, onAdd:function(){}, onSub:function(){} };
+  var BUILD_HANDLERS = {
+    onSlot:    function(hi,d){ if(PV.busy) return; pvSetDigit(hi,d); buildCheck(); },
+    onSpecial: function(hi){ if(PV.busy) return; pvSetTen(hi); if(!PV.busy) buildCheck(); },
+    onAdd:     function(hi){ if(PV.busy) return; if(hi===0) HS.build.einerPlus++; pvAddAt(hi); if(!PV.busy) buildCheck(); },
+    onSub:     function(hi){ if(PV.busy) return; pvSubAt(hi); if(!PV.busy) buildCheck(); }
+  };
+  function buildRange(lv){ return lv>=3 ? 999 : (lv>=2 ? 99 : 20); }
+  function buildStart(){ buildNew(); }
+  function buildNew(){
+    pvLock(false);
+    PV.handlers = BUILD_HANDLERS; PV.afterResolve = buildCheck;
+    $("hs-interact").classList.remove("hs-reserve");
+    HS.build.target = randInt(1, buildRange(HS.build.level));
+    HS.build.einerPlus = 0;
+    hsInstant(0);
+    $("hs-mission").textContent = "🏗️ Bau die Zahl";
+    $("hs-progress").innerHTML = "Gebaut: <b>"+HS.build.done+"</b>";
+    hsShow($("hs-task"),true);
+    $("hs-task").innerHTML = "Bau die <span class='big'>"+HS.build.target+"</span>";
+    hsClearChips(); hsShow($("hs-next"),false);
+    pvMsg("Tippe in die Häuser — clever mit Zehnern!");
+    speak("Bau die " + HS.build.target);
+  }
+  function buildCheck(){
+    pvReadout();
+    var t=HS.build.target;
+    if(PV.value === t){
+      var clever = HS.build.einerPlus <= (t%10);
+      var d=pvDigits(t), parts=[];
+      if(d[2]) parts.push(d[2]+" Hunderter");
+      if(d[1]) parts.push(d[1]+" Zehner");
+      if(d[0] || parts.length===0) parts.push(d[0]+" Einer");
+      var struct=parts.join(", ");
+      HS.build.done++; $("hs-progress").innerHTML = "Gebaut: <b>"+HS.build.done+"</b>";
+      pvMsg(t + " — " + struct + "!" + (clever ? " ⭐ Kluger Weg!" : ""));
+      speak(t + "! " + struct);
+      PV.handlers = FROZEN_HANDLERS;   // Runde einfrieren, ohne PV.busy zu setzen (sonst blockiert „Weiter")
+      hsShow($("hs-next"),true); $("hs-next").textContent = "Nächste Zahl →";
+    } else if(PV.value > t){
+      pvMsg("Zu viel — nimm wieder etwas weg.");
+    } else {
+      pvMsg("Weiter — jetzt sind es " + PV.value + ".");
+    }
+  }
+
+  /* ---------- Spiel C: Rechnen mit Übertrag ------------------------------
+     Aufgabe mit garantiertem Übertrag/Borgen. Vorbefüllt auf 1. Operand;
+     „rechnen"-Knopf gibt 2. Operand dazu/weg und zeigt die Kaskade. ------- */
+  var CALC_HANDLERS = {
+    onSlot:    function(){ pvMsg("Tippe oben die richtige Zahl."); },
+    onSpecial: function(){ pvMsg("Tippe oben die richtige Zahl."); },
+    onAdd:     function(){ pvMsg("Tippe oben die richtige Zahl."); },
+    onSub:     function(){ pvMsg("Tippe oben die richtige Zahl."); }
+  };
+  function calcStart(){
+    PV.handlers = CALC_HANDLERS; PV.afterResolve = null;
+    $("hs-interact").classList.add("hs-reserve");
+    phReserve(true);
+    calcNew();
+  }
+  function calcNew(){
+    pvLock(false);
+    var lv=HS.calc.level, op, a, b;
+    if(lv>=2){                                          // Subtraktion mit Borgen
+      op="-";
+      do { a=randInt(lv>=3?120:20, lv>=3?980:99); b=randInt(2,9); } while(a%10 >= b || a-b<0);
+    } else {                                            // Addition mit Übertrag
+      op="+";
+      do { a=randInt(lv>=3?120:12, lv>=3?900:89); b=randInt(2,9); } while((a%10)+b < 10);
+    }
+    HS.calc.op=op; HS.calc.a=a; HS.calc.b=b; HS.calc.res = op==="+" ? a+b : a-b; HS.calc.predicted=false;
+    hsInstant(a);
+    $("hs-mission").textContent = "➕ Rechnen mit Übertrag";
+    $("hs-progress").innerHTML = "Gelöst: <b>"+HS.calc.done+"</b>";
+    hsShow($("hs-task"),true);
+    $("hs-task").innerHTML = "<span class='big'>"+a+" "+op+" "+b+"</span> = ?";
+    hsShow($("hs-next"),false);
+    var res=HS.calc.res;
+    hsChips(hsDistractors(res,3,0,1100,[-2,-1,1,2,10,-10]), function(v, btn){
+      if(PV.busy) return;
+      if(v===res){
+        btn.className="opt right";
+        Array.prototype.forEach.call($("hs-chips").querySelectorAll("button"), function(x){ x.disabled=true; });
+        speak("Schauen wir nach.");
+        window.setTimeout(calcApply, 320);
+      } else {
+        btn.className="opt wrong"; pvMsg("Noch nicht — schau gleich den Übertrag genau an.");
+      }
+    });
+    pvMsg("Was gibt das? Tippe die richtige Zahl.");
+    speak(a + " " + (op==="+"?"plus":"minus") + " " + b);
+  }
+  function calcApply(){
+    if(PV.busy) return;
+    hsClearChips();
+    var op=HS.calc.op, b=HS.calc.b, end=HS.calc.res;
+    var d=pvDigits(PV.value), ones=d[0];
+    pvLock(true); PV.work = d.slice();
+    var blue = pvResolve(PV.nodes[0].houseEl, "--pc");    // Einer-Farbe
+    var neutral = pvResolve(PV.phantom.el, "--pc");       // Phantom-Farbe (neutral)
+    function done(){ PV.value=end; phDeactivateThen(function(){ pvUnexpose(); pvLock(false); calcDone(); }); }
+
+    if(op==="+"){
+      var toTen = 10-ones, rem = b-toTen;
+      if(ones+b < 10){                                    // (Sicherheit: kein Übertrag)
+        pvExpose([0]); phActivate(b); pvMsg("Plus " + b + ".");
+        window.setTimeout(function(){ migratePhantomToEiner(0, b, ones, neutral, blue, done); }, 560);
+        return;
+      }
+      pvExpose([0,1]); phActivate(b);                     // Phantom mit b Punkten einblenden
+      pvMsg("Plus " + b + ": " + toTen + " füllen das Einerhaus."); speak("Erst zur zehn.");
+      window.setTimeout(function(){
+        migratePhantomToEiner(0, toTen, ones, neutral, blue, function(){   // ① bis 10 auffüllen
+          pvMsg("Zehn Einer werden ein Zehner!"); speak("Zehn Einer werden ein Zehner.");
+          window.setTimeout(function(){
+            pvChainUp(0, function(){                       // ② bündeln ins 10er-Haus
+              if(rem <= 0){ done(); return; }
+              pvExpose([0]); pvMsg("Und noch " + rem + " Einer."); speak("Und noch " + rem + ".");
+              migratePhantomToEiner(toTen, rem, 0, neutral, blue, done);   // ③ Rest ins 1er-Haus
+            });
+          }, 480);
+        });
+      }, 560);
+    } else {
+      var rem2 = b-ones;
+      if(ones >= b){                                       // (Sicherheit: kein Borgen)
+        pvExpose([0]); phActivate(0); pvMsg("Minus " + b + ".");
+        window.setTimeout(function(){ migrateEinerToPhantom(b, 0, blue, neutral, done); }, 560);
+        return;
+      }
+      pvExpose([0]); phActivate(0);                        // leere Phantomreihe einblenden
+      pvMsg("Minus " + b + ": erst " + ones + " Einer heraus."); speak("Erst die Einer heraus.");
+      window.setTimeout(function(){
+        migrateEinerToPhantom(ones, 0, blue, neutral, function(){          // ① vorhandene Einer heraus
+          var j=1; while(PV.work[j]===0) j++;
+          pvMsg("Zu wenig Einer — wir borgen!"); speak("Ein " + PV.houses[j].name + " wird zehn " + PV.houses[j-1].name + ".");
+          window.setTimeout(function(){
+            pvChainDown(j, 0, function(){                   // ② entbündeln: 10er → 10 Einer
+              pvExpose([0]); pvMsg("Und noch " + rem2 + " Einer heraus."); speak("Und noch " + rem2 + " heraus.");
+              migrateEinerToPhantom(rem2, ones, blue, neutral, done);      // ③ Rest heraus
+            });
+          }, 300);
+        });
+      }, 560);
+    }
+  }
+  function calcDone(){
+    pvReadout();
+    HS.calc.done++; $("hs-progress").innerHTML = "Gelöst: <b>"+HS.calc.done+"</b>";
+    var tail = HS.calc.op==="+" ? "Zehnerübertrag geschafft." : "Geborgt und geschafft.";
+    pvMsg(HS.calc.a+" "+HS.calc.op+" "+HS.calc.b+" = "+HS.calc.res+"! " + tail);
+    speak(HS.calc.res + "!");
+    hsShow($("hs-next"),true); $("hs-next").textContent = "Nächste Aufgabe →";
+  }
+
+  /* ---------- Verdrahtung Spiel-UI ---------- */
+  $("hs-mode-free").onclick = function(){ if(PV.busy) return; hsModeFree(); };
+  $("hs-mode-play").onclick = function(){ if(PV.busy) return; hsModePlay(); };
+  $("hs-back").onclick = function(){ if(PV.busy) return; hsBackToChooser(); };
+  Array.prototype.forEach.call(document.querySelectorAll(".hs-tile"), function(tile){
+    tile.onclick = function(){ if(PV.busy) return; hsStartGame(tile.getAttribute("data-game")); };
+  });
+  $("hs-next").onclick = function(){
+    if(PV.busy) return;
+    if(HS.game==="hunt"){ HS.hunt.level = HS.hunt.level>=2 ? 1 : 2; huntStart(); }
+    else if(HS.game==="build"){ if(HS.build.level<3) HS.build.level++; buildNew(); }
+    else if(HS.game==="calc"){ if(HS.calc.level<3) HS.calc.level++; calcNew(); }
+  };
 
   /* =========================================================
      MODUS: ZAHLENSTRAHL
@@ -859,7 +1382,7 @@
     });
     if("speechSynthesis" in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
     if(m==="flash") resetFlash();
-    if(m==="house") pvInit();
+    if(m==="house") hsEnter();
     if(m==="line"){ lnBuildTicks(); lnNew(); }
     if(m==="explore") exRender(false);
   }

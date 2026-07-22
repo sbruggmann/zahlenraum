@@ -89,6 +89,18 @@ die mengenbasierten Übungen (erst 10 sichern, dann 20).
   gemacht, dass es dafür ein Tausenderhaus bräuchte.
 - **Kind:** kann Mengen direkt setzen (Augen antippen) und mit + / − pro Haus verändern; beim
   Über-/Unterschreiten von 10 läuft die Bündelung/Entbündelung sichtbar ab.
+- **Zwei Modi (umschaltbar):** **Entdecken** (freier Sandkasten, wie oben) und **Spielen**. Der
+  freie Modus bleibt unverändert; die Spiele machen den Zehnerübertrag zum Ziel, ohne die
+  Guardrails zu brechen (kein Zeitdruck, kein Verlieren, fachlicher Gehalt). Drei Spiele als
+  Schwierigkeits-Leiter:
+  - **Bündel-Jagd** ⭐ — den Übertrag *ernten*. Kern-Frage „Wie viele fehlen bis zum Bündel?"
+    füllt bei richtiger Antwort auf und bündelt — trainiert die **Zerlegungen der 10** auswendig
+    statt abzuzählen (Vorhersage ist der schnelle, gefeierte Weg, nie erzwungen).
+  - **Zahl bauen** ⭐⭐ — genannte Zahl in den Häusern bauen (Ziffer → strukturierte Menge). Ein
+    „Kluger-Weg"-Stern belohnt das Setzen/Bündeln von Zehnern statt das Zusammenzählen aus Einern.
+  - **Rechnen mit Übertrag** ⭐⭐⭐ — Aufgaben mit garantiertem Übertrag/Borgen (z. B. 27 + 8,
+    34 − 6) als Brücke zum schriftlichen Rechnen. Das Kind wählt die richtige Ergebniszahl,
+    danach läuft der Übertrag/das Borgen im Zahlenhaus sichtbar ab.
 
 ### 6.4 Zahlenstrahl
 - **Zweck:** die räumliche Grössenvorstellung (mentaler Zahlenstrahl) aufbauen.
