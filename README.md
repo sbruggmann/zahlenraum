@@ -1,19 +1,32 @@
 # Zahlenraum — sehen statt zählen
 
-Interaktive Lern-App, die Kindern hilft, Zahlen im Zahlenraum als **strukturierte Mengen** und über **Stellenwerte** zu begreifen — damit sie **rechnen statt zählen**.
+Interaktive Lern-App, die Kindern hilft, Zahlen im Zahlenraum als **strukturierte Mengen** und über **Stellenwerte** zu begreifen — damit sie **rechnen statt zählen**. Ein zweites Kapitel führt in die **Uhrzeit** ein: lesen und stellen, ohne Minuten abzuzählen.
 
 **▶ Live: https://zahlenraum.vercel.app/**
 
 ## Übungen
 
+Oben wechselt man zwischen den Kapiteln **🔢 Zahlen** und **🕐 Uhrzeit**. Jedes Kapitel startet mit einer 👋 **Übersicht** (Kacheln zu den Übungen).
+
+### Kapitel Zahlen
+
 | Modus | Ziel |
 |---|---|
-| 🔎 **Entdecken** | Zeigt jede Zahl als Zehner/Einer und „Kraft der Fünf" (7 = 5 + 2). |
 | ⚡ **Blitzblick** | Menge erscheint zu kurz zum Zählen → trainiert Simultanerfassung (Subitizing). |
-| 🏠 **Zahlenhaus** | Bündelungs- und Stellenwertmodell: 10 Augen im Haus werden **ein** Auge im nächsten Haus (Einer → Zehner → Hunderter). Plus bündelt, Minus entbündelt — mit Animation. |
+| 🏠 **Zahlenhaus** | Bündelungs- und Stellenwertmodell: 10 Augen im Haus werden **ein** Auge im nächsten Haus (Einer → Zehner → Hunderter). Plus bündelt, Minus entbündelt — mit Animation. Modi „🔎 Entdecken" (freier Sandkasten) und „🎮 Spielen" (Bündel-Jagd, Zahl bauen, Rechnen mit Übertrag). |
 | 📏 **Zahlenstrahl** | Zahlen räumlich verorten (mentaler Zahlenstrahl). |
 
-Gemeinsames Bauteil ist das **Zwanzigerfeld mit Fünferstruktur** (rot = erste Fünf, blau = zweite Fünf, wie beim Rechenrahmen).
+### Kapitel Uhrzeit
+
+| Modus | Ziel |
+|---|---|
+| 🥧 **Minuten-Kuchen** | Bündeln mit 60: ein voller Kuchen wird eine Stunde. Stundenzahl, Kuchen, Analoguhr, Digitalanzeige und gesprochener Satz laufen synchron. |
+| 👀 **Uhr lesen** | Eine Uhrzeit in einer Darstellung (analog, digital, gesprochen), passende Darstellung wählen. ⭐ volle/halbe Stunde, ⭐⭐ Viertel/5 Minuten, ⭐⭐⭐ minutengenau. |
+| ✋ **Uhr stellen** | Zeiger ziehen und Digitalzeit schreiben; Vorgabe kommt immer aus einer anderen Darstellung. Gleiche Sterne-Leiter. |
+
+Stunden (pink) und Minuten (türkis) haben überall dieselbe Farbe.
+
+Im Kapitel Zahlen ist das gemeinsame Bauteil das **Zwanzigerfeld mit Fünferstruktur** (rot = erste Fünf, blau = zweite Fünf, wie beim Rechenrahmen).
 
 ## Bedienung Zahlenhaus
 
@@ -32,6 +45,14 @@ index.html
 
 Oder einen lokalen Server nutzen, z. B. `python3 -m http.server`, und `http://localhost:8000` aufrufen.
 
+## Tests
+
+Die reine Zeit-Logik (Sprachformen, Tageszeit, Zeigerwinkel) ist getestet:
+
+```
+node --test tests/*.test.mjs
+```
+
 ## Konzept & Didaktik
 
 Der fachliche Hintergrund — psychologische und didaktische Grundlagen sowie die Anforderungen
@@ -47,6 +68,6 @@ Inhalt oder an den Übungen etwas ändert, sollte ihn vorher lesen.
 
 ## Extras
 
-- Deutsche Sprachausgabe (an/aus), Hell-/Dunkel-Modus, Umschalter „bis 10 / bis 20".
+- Deutsche Sprachausgabe (an/aus), Hell-/Dunkel-Modus, Umschalter „bis 10 / bis 20" (Zahlen) bzw. „12 h / 24 h" (Uhrzeit, Standard 12 h).
 - Barrierearm: Tastaturbedienung, sichtbarer Fokus, `prefers-reduced-motion` wird respektiert.
 - Ein Abschnitt „Für Eltern & Lehrpersonen" erklärt den didaktischen Hintergrund.

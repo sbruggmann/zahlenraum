@@ -86,7 +86,7 @@
   .brand h1 .dot { color:var(--red); }
   .brand p { margin:.35em 0 0; color:var(--muted); font-size:.95rem; max-width:44ch; }
 
-  .controls { display:flex; align-items:center; gap:8px; }
+  .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .seg { display:inline-flex; background:var(--sunk); border:1px solid var(--line); border-radius:999px; padding:3px; }
   .seg button {
     border:0; background:transparent; color:var(--muted); cursor:pointer;
@@ -413,7 +413,7 @@
      transition:opacity .3s ease .18s; }
   @media (max-width:520px){ .pie-pad { grid-template-columns:repeat(3,auto); } }
 
-  @media (max-width:520px){ .brand p{display:none;} }
+  @media (max-width:520px){ .brand p{display:none;} .controls{gap:6px;} .seg button{padding:6px 9px; font-size:.85rem;} .iconbtn{width:36px; height:36px;} }
   @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition:none !important; } }
   :focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:6px; }
 
@@ -681,6 +681,7 @@
     <p><strong>Ziel ist die Ablösung vom zählenden Rechnen.</strong> Wer zählt („7, 8, 9…") baut kein Zahlverständnis auf und bleibt langsam und fehleranfällig. Rechnen gelingt, wenn Kinder Zahlen als <em>strukturierte Mengen</em> und als <em>Teil-Ganzes</em> begreifen.</p>
     <p><strong>Fünferstruktur (rot/blau):</strong> Die Farben zeigen die „Kraft der Fünf" — 7 ist <em>fünf und zwei</em>, nicht „eins-zwei-…-sieben". So wird die Menge auf einen Blick erfassbar (Subitizing).</p>
     <p><strong>Blitzblick</strong> zeigt die Menge zu kurz zum Zählen — das erzwingt strukturelles Sehen. <strong>Das Zahlenhaus</strong> macht das <em>Bündelungs- und Stellenwertprinzip</em> begreifbar: zehn Einer werden zu einem Zehner, zehn Zehner zu einem Hunderter — beim Minus wird umgekehrt entbündelt (die Grundlage des schriftlichen Übertrags). So verstehen Kinder, wie unser Zahlensystem aufgebaut ist, und denken in Bündeln statt in einzelnen Einern. <strong>Der Zahlenstrahl</strong> baut die räumliche Grössenvorstellung (mentaler Zahlenstrahl).</p>
+    <p><strong>Uhrzeit:</strong> Der <em>Minuten-Kuchen</em> zeigt, dass die Uhr ein Bündelungssystem ist — wie das Zahlenhaus, nur mit <strong>60</strong> statt 10: sind 60 Minuten voll, wird daraus eine Stunde. Eine feste Farbe verbindet Zeiger, Ziffer und Wort: <span class="c-hour">Stunden</span> und <span class="c-min">Minuten</span> sehen überall gleich aus. Viertel und halb dienen als Anker, damit Kinder die Minuten nicht einzeln abzählen. Gestartet wird mit 12 h, danach folgt 24 h. Frage: „Woran hast du <em>gesehen</em>, dass es halb ist?"</p>
     <p><strong>Tipp:</strong> Fragen Sie „Woran hast du das <em>gesehen</em>?" statt „Ist das richtig?". Beginnen Sie mit „bis 10", wechseln Sie zu „bis 20", wenn die Zerlegungen der 10 sicher sitzen.</p>
   </details>
 
