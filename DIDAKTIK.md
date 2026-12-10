@@ -148,9 +148,11 @@ Minutenzeiger?" und steigert sich: volle/halbe Stunde, Viertel, 5-Minuten-Schrit
 
 ### Die Reiter
 - **👋 Übersicht:** Kacheln zu den drei Übungen.
-- **🥧 Minuten-Kuchen** (freier Sandkasten): Stundenzahl, Kuchen (12 Stücke à 5 Minuten, Viertel
-  abgesetzt), kleine Analoguhr, Digitalanzeige und gesprochener Satz laufen synchron. +1/+5/+15
-  und −1/−5/−15; Antippen eines Stücks setzt die Minuten. Bei 60 bündelt der Kuchen zur Stunde,
+- **🥧 Minuten-Kuchen** (freier Sandkasten): vier synchrone, beschriftete Darstellungen — das
+  Kuchen-Modell (Stundenzahl **und** Kuchen mit 12 Stücken à 5 Minuten, Viertel abgesetzt, als
+  *eine* Karte, darunter „3 Stunden und 20 Minuten"), die Analoguhr, die Digitalanzeige und der
+  gesprochene Satz. Nur +5/+15 und −5/−15 (keine Einzelminuten — strukturiert statt zählen);
+  Antippen eines Stücks setzt die Minuten. Bei 60 bündelt der Kuchen zur Stunde,
   unter 0 wird entbündelt. Tageswechsel nur angedeutet.
 - **👀 Uhr lesen:** eine Uhrzeit in einer Darstellung, Antwort-Chips in einer anderen
   (8 Aufgaben, sechs Darstellungspaare). Leiter ⭐ volle & halbe Stunde · ⭐⭐ Viertel &

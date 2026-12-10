@@ -332,23 +332,31 @@
   .pie-svg .pie-rim { fill:none; stroke:var(--line-strong); stroke-width:2; pointer-events:none; }
 
   /* ---------- Reiter Minuten-Kuchen ---------- */
-  .pie-stage { display:flex; flex-wrap:wrap; gap:clamp(14px,4vw,36px); justify-content:center; align-items:center; max-width:100%; }
-  .pie-main { display:flex; gap:clamp(10px,3vw,24px); align-items:center; }
+  /* vier synchrone Darstellungen als beschriftete Karten; Stunde + Kuchen bilden zusammen EINE Karte */
+  .pie-stage { display:grid; grid-template-columns:auto auto; gap:14px; justify-content:center; align-items:stretch; max-width:100%; }
+  .pie-card { position:relative; border:1px solid var(--line-strong); border-radius:16px; background:var(--card);
+     padding:26px 16px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-width:0; }
+  .pie-label { position:absolute; top:-.75em; left:14px; padding:1px 9px; border-radius:999px; background:var(--sunk);
+     border:1px solid var(--line-strong); color:var(--muted); font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  .pie-model { grid-row:span 1; background:var(--sunk); padding:30px clamp(14px,3vw,26px) 16px; }
+  .pie-pair { display:flex; gap:clamp(6px,2vw,14px); align-items:center; }
+  .pie-and { color:var(--muted); font-weight:700; font-family:var(--font-display); font-size:1.05rem; padding-bottom:1.4em; }
   .pie-col { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .pie-sum { font-family:var(--font-display); font-weight:700; font-size:1.05rem; }
+  @media (max-width:640px){ .pie-stage { grid-template-columns:1fr; } }
   .pie-hour { font-family:var(--font-display); font-weight:800; font-size:clamp(4rem,17vw,6.5rem); line-height:1;
      min-width:1.3em; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
   .pie-hour.pop { animation:hourpop .45s cubic-bezier(.3,1.6,.5,1); }
   @keyframes hourpop { 0%{transform:scale(1);} 45%{transform:scale(1.4);} 100%{transform:scale(1);} }
-  .pie-cap { font-size:.85rem; letter-spacing:.02em; }
+  .pie-cap { font-size:.85rem; letter-spacing:.02em; font-weight:700; }
   .pie-cake { width:clamp(170px,48vw,220px); line-height:0;
      transition:transform .35s cubic-bezier(.3,1.4,.5,1), filter .35s ease; }
   .pie-cake .pie-svg { display:block; width:100%; }
   .pie-cake.lift { transform:translateY(-10px) scale(1.07); filter:drop-shadow(0 0 10px var(--minute)) brightness(1.08); }
   .pie-stage.locked .pie-svg .sec { cursor:default; }
-  .pie-texts { display:flex; flex-direction:column; align-items:center; gap:6px; }
   .pie-digital { font-family:var(--font-display); font-weight:800; font-size:clamp(1.6rem,6vw,2.1rem); font-variant-numeric:tabular-nums; }
   .pie-spoken { font-family:var(--font-display); font-weight:700; font-size:clamp(1.1rem,4.2vw,1.35rem); min-height:1.4em; }
-  .pie-pad { display:grid; grid-template-columns:repeat(6,auto); gap:9px; justify-content:center; }
+  .pie-pad { display:grid; grid-template-columns:repeat(4,auto); gap:9px; justify-content:center; }
   .pie-pad button {
     font-family:var(--font-display); font-weight:800; font-size:1.3rem; font-variant-numeric:tabular-nums;
     min-width:62px; min-height:56px; padding:0 8px; border-radius:14px;
@@ -411,7 +419,7 @@
   .pie-flyer .pie-svg { width:100%; display:block; }
   .pie-flycover { position:absolute; inset:5%; border-radius:50%; background:var(--hour); opacity:0;
      transition:opacity .3s ease .18s; }
-  @media (max-width:520px){ .pie-pad { grid-template-columns:repeat(3,auto); } }
+  @media (max-width:360px){ .pie-pad { grid-template-columns:repeat(2,auto); } }
 
   @media (max-width:520px){ .brand p{display:none;} .controls{gap:6px;} .seg button{padding:6px 9px; font-size:.85rem;} .iconbtn{width:36px; height:36px;} }
   @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition:none !important; } }
@@ -486,29 +494,38 @@
       <p class="hint"><span><b>Minuten-Kuchen.</b> Eine Stunde hat 60 Minuten — 12 Stücke zu je 5 Minuten. Ist der Kuchen voll, wird er zu einer Stunde.</span></p>
       <div class="center">
         <div class="pie-stage" id="pie-stage">
-          <div class="pie-main">
-            <div class="pie-col">
-              <div class="pie-hour c-hour" id="pie-hour">3</div>
-              <div class="pie-cap c-hour">Stunden</div>
+          <!-- Kuchen-Modell: Stundenzahl und Minuten-Kuchen sind EINE Darstellung -->
+          <div class="pie-card pie-model">
+            <div class="pie-label">Kuchen</div>
+            <div class="pie-pair">
+              <div class="pie-col">
+                <div class="pie-hour c-hour" id="pie-hour">3</div>
+                <div class="pie-cap c-hour">Stunden</div>
+              </div>
+              <div class="pie-and" aria-hidden="true">und</div>
+              <div class="pie-col">
+                <div class="pie-cake" id="pie-cake"></div>
+                <div class="pie-cap c-min">Minuten</div>
+              </div>
             </div>
-            <div class="pie-col">
-              <div class="pie-cake" id="pie-cake"></div>
-              <div class="pie-cap c-min">Minuten</div>
-            </div>
+            <div class="pie-sum" id="pie-sum"></div>
           </div>
-          <div class="pie-side">
+          <div class="pie-card pie-clockcard">
+            <div class="pie-label">Uhr</div>
             <div id="pie-clock"></div>
           </div>
-        </div>
-        <div class="pie-texts">
-          <div class="pie-digital" id="pie-digital"></div>
-          <div class="pie-spoken" id="pie-spoken" aria-live="polite"></div>
+          <div class="pie-card">
+            <div class="pie-label">Digital</div>
+            <div class="pie-digital" id="pie-digital"></div>
+          </div>
+          <div class="pie-card">
+            <div class="pie-label">Gesprochen</div>
+            <div class="pie-spoken" id="pie-spoken"></div>
+          </div>
         </div>
         <div class="pie-pad" id="pie-pad">
           <button data-d="-15" aria-label="15 Minuten weniger">−15</button>
           <button data-d="-5"  aria-label="5 Minuten weniger">−5</button>
-          <button data-d="-1"  aria-label="1 Minute weniger">−1</button>
-          <button data-d="1"   aria-label="1 Minute mehr">+1</button>
           <button data-d="5"   aria-label="5 Minuten mehr">+5</button>
           <button data-d="15"  aria-label="15 Minuten mehr">+15</button>
         </div>
@@ -1847,6 +1864,9 @@
     PIEV.clock.set(h, m);
     $("pie-digital").innerHTML = timeDigitalHTML(h, m);
     $("pie-spoken").innerHTML = timeSpokenHTML(h, m);
+    var hh = pieHourText(h);
+    $("pie-sum").innerHTML = '<span class="c-hour">' + hh + (hh === "1" ? " Stunde" : " Stunden") + '</span> und ' +
+      '<span class="c-min">' + m + (m === 1 ? " Minute" : " Minuten") + '</span>';
   }
   function pieLock(on){
     PIE.busy = on;

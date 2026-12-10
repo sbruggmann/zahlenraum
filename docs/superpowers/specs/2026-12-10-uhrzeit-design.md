@@ -139,7 +139,9 @@ die Startseite der App.
 - Der Kuchen ist in **12 Stücke à 5 Minuten** geteilt (wie die Abschnitte des Zifferblatts);
   **Viertel sind sichtbar abgesetzt** (stärkere Trennlinien bei 15/30/45). Innerhalb eines
   5er-Stücks füllen sich einzelne Minuten anteilig.
-- Bedienung: **+1 / +5 / +15** und **−1 / −5 / −15**; Antippen eines Stücks setzt die Minuten auf
+- Bedienung: **+5 / +15** und **−5 / −15** (geändert 2026-12-10: keine ±1 — strukturiert statt
+  zählen); Stundenzahl und Kuchen bilden gemeinsam eine beschriftete Karte, getrennt von Uhr,
+  Digital und Gesprochen; Antippen eines Stücks setzt die Minuten auf
   dessen Ende (analog „Auge antippen" im Zahlenhaus).
 - **Bündeln bei 60:** der volle Kuchen hebt sich ab, wird zu einem „Stunden-Punkt", fliegt zur
   Stundenzahl, diese springt +1 (mit Pop), der Kuchen ist leer.
