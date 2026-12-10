@@ -1963,7 +1963,9 @@
   }
   function rdWrongText(t, p){
     var sameH = (t.h % 12) === (p.h % 12), sameM = t.m === p.m;
-    if(sameM && !sameH && t.m >= 25 && t.m <= 35){
+    var prevH = state.clock === 24 ? p.h === (t.h + 23) % 24 : (p.h % 12) === (t.h + 11) % 12;
+    if(sameH && sameM) return "Stunde und Minuten stimmen — achte auf die Tageszeit.";
+    if(sameM && prevH && (t.m === 25 || t.m === 30 || t.m === 35)){
       var w = ZRTime.wordHour(t.h + 1, false);
       return t.m === 30
         ? "Fast! Halb " + w + " heisst: die halbe Stunde auf dem Weg zu " + w + "."
@@ -1971,7 +1973,6 @@
     }
     if(!sameM && p.m === (t.h % 12) * 5 && (p.h % 12) === Math.round(t.m / 5) % 12)
       return "Die Zeiger sind vertauscht: der kurze Zeiger zeigt die Stunde, der lange die Minuten.";
-    if(sameH && sameM) return "Stunde und Minuten stimmen — achte auf die Tageszeit.";
     if(sameH) return "Die Stunde stimmt — schau nochmal auf die Minuten: Wo steht der lange Zeiger?";
     if(sameM) return "Die Minuten stimmen — schau nochmal auf die Stunde: Wo steht der kurze Zeiger?";
     return "Noch nicht ganz. Schau erst auf die Stunde, dann auf die Minuten.";
@@ -1983,7 +1984,7 @@
       RD.done = true;
       if(!RD.missed) RD.hits++;
       btn.classList.remove("wrong"); btn.classList.add("right");
-      Array.prototype.forEach.call($("rd-opts").children, function(o){ o.setAttribute("aria-disabled", "true"); });
+      Array.prototype.forEach.call($("rd-opts").children, function(o){ o.disabled = true; });
       fb.className = "feedback rd-fb good";
       fb.textContent = "Richtig! " + rdRightText(RD.target);
       rdShow("rd-next", true);
