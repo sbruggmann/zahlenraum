@@ -323,13 +323,14 @@
   .clk-min  { stroke:var(--minute); stroke-width:4; stroke-linecap:round; }
   .clk-pin  { fill:var(--ink); }
   .clk-day  { position:absolute; top:2px; right:-2px; font-size:1.5rem; line-height:1; }
-  .pie-svg .sec { cursor:pointer; }
-  .pie-svg .sec .bg { fill:var(--sunk); stroke:var(--line-strong); stroke-width:1; }
-  .pie-svg .sec .fill { fill:var(--minute); stroke:none; }
-  .pie-svg .sec:focus-visible { outline:none; }
-  .pie-svg .sec:focus-visible .bg { stroke:var(--blue); stroke-width:3; }
-  .pie-svg .pie-q { stroke:var(--ink); stroke-width:3.5; stroke-linecap:round; pointer-events:none; }
-  .pie-svg .pie-rim { fill:none; stroke:var(--line-strong); stroke-width:2; pointer-events:none; }
+  /* Kuchen: leere Stücke nur gestrichelt umrissen, volle Stücke in Minutenfarbe mit feiner Schnittkante */
+  .pie-svg .sec { cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
+  .pie-svg .sec:focus { outline:none; }
+  .pie-svg .sec .bg { fill:var(--card); fill-opacity:.55; stroke:var(--muted); stroke-opacity:.55; stroke-width:1.2; stroke-dasharray:4 4; }
+  .pie-svg .sec .fill { fill:var(--minute); stroke:var(--card); stroke-width:1.2; stroke-linejoin:round; }
+  .pie-svg .sec:focus-visible .bg { stroke:var(--minute); stroke-opacity:1; stroke-width:2.5; stroke-dasharray:none; }
+  .pie-svg .pie-q { stroke:var(--ink); stroke-opacity:.55; stroke-width:1.8; stroke-linecap:round; pointer-events:none; }
+  .pie-svg .pie-rim { fill:none; stroke:var(--muted); stroke-opacity:.7; stroke-width:1.5; stroke-dasharray:5 4; pointer-events:none; }
 
   /* ---------- Reiter Minuten-Kuchen ---------- */
   /* vier synchrone Darstellungen als beschriftete Karten; Stunde + Kuchen bilden zusammen EINE Karte */
@@ -342,7 +343,9 @@
   .pie-pair { display:flex; gap:clamp(6px,2vw,14px); align-items:center; }
   .pie-and { color:var(--muted); font-weight:700; font-family:var(--font-display); font-size:1.05rem; padding-bottom:1.4em; }
   .pie-col { display:flex; flex-direction:column; align-items:center; gap:4px; }
-  .pie-hhead { display:flex; align-items:center; gap:2px; }   /* − Stunde + wie im Zahlenhaus */
+  .pie-hhead { display:flex; align-items:center; gap:0; }     /* − Stunde + wie im Zahlenhaus, eng an der Zahl */
+  .pie-hhead .pie-hour { min-width:0; padding:0 2px; }
+  .pie-hhead .pv-step { opacity:.6; }
   .pie-sum { font-family:var(--font-display); font-weight:700; font-size:1.05rem; }
   @media (max-width:640px){ .pie-stage { grid-template-columns:1fr; } }
   .pie-hour { font-family:var(--font-display); font-weight:800; font-size:clamp(4rem,17vw,6.5rem); line-height:1;
@@ -381,17 +384,17 @@
   /* Uhr stellen */
   .st-analog { line-height:0; }
   .st-analog svg { width:min(260px,74vw); height:auto; touch-action:none; user-select:none; -webkit-user-select:none; }
-  .st-hand { cursor:grab; outline:none; }
-  .st-hand.grab { cursor:grabbing; }
-  .st-hit { stroke:var(--hour); stroke-opacity:0; stroke-linecap:round; pointer-events:stroke; transition:stroke-opacity .15s; }
-  .st-hand.min .st-hit { stroke:var(--minute); }
-  .st-hand:focus-visible { outline:none; }               /* Fokus = Halo in Zeigerfarbe */
-  .st-hand:focus-visible .st-hit, .st-hand.grab .st-hit { stroke-opacity:.3; }
-  .st-hand.st-off .st-hit { stroke-opacity:.35; animation:stpulse 1s ease 2; }
+  .clk-hand { cursor:grab; outline:none; }
+  .clk-hand.grab { cursor:grabbing; }
+  .clk-hit { stroke:var(--hour); stroke-opacity:0; stroke-linecap:round; pointer-events:stroke; transition:stroke-opacity .15s; }
+  .clk-hand.min .clk-hit { stroke:var(--minute); }
+  .clk-hand:focus-visible { outline:none; }               /* Fokus = Halo in Zeigerfarbe */
+  .clk-hand:focus-visible .clk-hit, .clk-hand.grab .clk-hit { stroke-opacity:.3; }
+  .clk-hand.st-off .clk-hit { stroke-opacity:.35; animation:stpulse 1s ease 2; }
   @keyframes stpulse { 50% { stroke-opacity:.08; } }
-  .st-ghost { stroke-linecap:round; opacity:.32; stroke-dasharray:6 6; pointer-events:none; }
-  .st-ghost.hour { stroke:var(--hour); stroke-width:7; }
-  .st-ghost.min  { stroke:var(--minute); stroke-width:4; }
+  .clk-ghost { stroke-linecap:round; opacity:.32; stroke-dasharray:6 6; pointer-events:none; }
+  .clk-ghost.hour { stroke:var(--hour); stroke-width:7; }
+  .clk-ghost.min  { stroke:var(--minute); stroke-width:4; }
   .st-analog .clk-pin { pointer-events:none; }
   .st-digital { display:flex; flex-direction:column; align-items:center; gap:14px; }
   .st-fields { display:flex; align-items:center; gap:6px; font-family:var(--font-display); font-weight:800; }
@@ -1836,6 +1839,107 @@
     }).join(" ");
   }
 
+  /* ---------- Ziehbare Analoguhr (Uhr stellen + Minuten-Kuchen) ----------
+     Macht beide Zeiger einer clockBuild-Uhr ziehbar (Pointer) und per Pfeiltasten
+     bedienbar. Der Minutenzeiger nimmt die Stunde über die 12 mit (ZRTime.dragMinute),
+     der Stundenzeiger rastet auf volle Stunden ein, die Minuten bleiben.
+     cfg: get()->{h,m}, set(h,m,hand), snap()->5|1, disabled()->bool, mode()->12|24,
+          onEnter() (optional), onRelease() (optional, nach Ziehen oder Taste). */
+  function clockDraggable(clk, cfg){
+    var svg = clk.svg, pin = svg.querySelector(".clk-pin");
+    svg.setAttribute("role", "group");
+    Array.prototype.forEach.call(svg.querySelectorAll(".clk-num"), function(n){ n.setAttribute("aria-hidden", "true"); });
+    var ghost = {}, g = {}, hit = {}, drag = null, pid = null;
+    [["hour", clk.hourHand, 50, 30, "Stundenzeiger (kurz)", 1, 12],
+     ["min",  clk.minHand,  22, 24, "Minutenzeiger (lang)", 0, 59]].forEach(function(d){
+      var k = d[0];
+      ghost[k] = svgEl("line", { "class":"clk-ghost " + k, x1:100, y1:100, x2:100, y2:d[2] + 2, visibility:"hidden" }, svg);
+      g[k] = svgEl("g", { "class":"clk-hand " + k, tabindex:"0", role:"slider", "aria-label":d[4],
+                         "aria-valuemin":d[5], "aria-valuemax":d[6] }, svg);
+      hit[k] = svgEl("line", { "class":"clk-hit", x1:100, y1:100, x2:100, y2:d[2] - 6, "stroke-width":d[3] }, g[k]);
+      g[k].appendChild(d[1]);
+      g[k].addEventListener("keydown", function(e){ onKey(k, e); });
+    });
+    svg.appendChild(pin);                                     // Achse wieder obenauf
+    svg.style.touchAction = "none";
+
+    function sync(){
+      var c = cfg.get();
+      clk.set(c.h, c.m);
+      hit.hour.setAttribute("transform", clk.hourHand.getAttribute("transform"));
+      hit.min.setAttribute("transform", clk.minHand.getAttribute("transform"));
+      var txt = ZRTime.spoken(c.h, c.m, cfg.mode());
+      g.hour.setAttribute("aria-valuenow", (c.h % 12) || 12);
+      g.min.setAttribute("aria-valuenow", c.m);
+      g.hour.setAttribute("aria-valuetext", txt);
+      g.min.setAttribute("aria-valuetext", txt);
+    }
+    function dragTo(hand, deg){
+      var c = cfg.get(), n;
+      if(hand === "min") n = ZRTime.dragMinute(c.h, c.m, deg, cfg.snap());
+      else n = { h:ZRTime.hourFromAngle(deg - c.m * 0.5, c.h), m:c.m };   // Stundenzeiger steht um m/2 Grad weiter
+      if(n.h !== c.h || n.m !== c.m) cfg.set(n.h, n.m, hand);
+    }
+    function point(e){
+      var r = svg.getBoundingClientRect();
+      var x = (e.clientX - r.left) * 200 / r.width - 100, y = (e.clientY - r.top) * 200 / r.height - 100;
+      var deg = Math.atan2(x, -y) * 180 / Math.PI;
+      return { r:Math.sqrt(x*x + y*y), deg:(deg + 360) % 360 };
+    }
+    function angDist(a, b){ var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+    function pickHand(p){
+      if(p.r < 8 || p.r > 100) return null;
+      var c = cfg.get(), a = ZRTime.angles(c.h, c.m);
+      var dh = angDist(p.deg, a.hour), dm = angDist(p.deg, a.minute);
+      if(dh < 35 && dm < 35 && angDist(a.hour, a.minute) < 30) return p.r < 54 ? "hour" : "min";
+      if(Math.min(dh, dm) >= 35) return null;
+      return dh < dm ? "hour" : "min";
+    }
+    svg.addEventListener("pointerdown", function(e){
+      if(cfg.disabled() || drag || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var p = point(e), hand = pickHand(p);
+      if(!hand) return;
+      e.preventDefault();
+      drag = hand; pid = e.pointerId;
+      try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+      g[hand].classList.add("grab");
+      try{ g[hand].focus({ preventScroll:true }); }catch(err){}
+      dragTo(hand, p.deg);
+    });
+    svg.addEventListener("pointermove", function(e){
+      if(!drag || cfg.disabled() || e.pointerId !== pid) return;
+      e.preventDefault();
+      dragTo(drag, point(e).deg);
+    });
+    function up(e){
+      if(!drag || e.pointerId !== pid) return;
+      g[drag].classList.remove("grab");
+      drag = null;
+      try{ svg.releasePointerCapture(e.pointerId); }catch(err){}
+      if(cfg.onRelease) cfg.onRelease();
+    }
+    svg.addEventListener("pointerup", up);
+    svg.addEventListener("pointercancel", up);
+    svg.addEventListener("lostpointercapture", up);
+    function onKey(hand, e){
+      if(e.key === "Enter" && cfg.onEnter){ e.preventDefault(); cfg.onEnter(); return; }
+      var dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowDown") ? -1 : 0;
+      if(!dir) return;
+      e.preventDefault();
+      if(cfg.disabled()) return;
+      var c = cfg.get(), r = ZRTime.add(c.h, c.m, dir * (hand === "min" ? cfg.snap() : 60));
+      cfg.set(r.h, r.m, hand);
+      if(cfg.onRelease) cfg.onRelease();
+    }
+    function lock(on){
+      ["hour", "min"].forEach(function(k){
+        if(on){ g[k].removeAttribute("tabindex"); g[k].setAttribute("aria-disabled", "true"); }
+        else { g[k].setAttribute("tabindex", "0"); g[k].removeAttribute("aria-disabled"); }
+      });
+    }
+    return { clk:clk, g:g, hit:hit, ghost:ghost, sync:sync, dragTo:dragTo, lock:lock };
+  }
+
   /* =========================================================
      REITER: MINUTEN-KUCHEN (Sandkasten, Bündeln bei 60)
      Zustand PIE: Zielzeit wird sofort gesetzt; die Animation zeigt
@@ -1856,14 +1960,35 @@
         if(e.key === "Enter" || e.key === " " || e.key === "Spacebar"){ e.preventDefault(); pieSector(k); }
       });
     });
-    PIEV = { pie:pie, clock:clockBuild($("pie-clock"), { size:130, dayIcon:true }),
-           hour:$("pie-hour"), cake:$("pie-cake"), stage:$("pie-stage") };
+    var clk = clockBuild($("pie-clock"), { size:170, dayIcon:true });
+    clk.svg.setAttribute("aria-label", "Uhr – Zeiger lassen sich ziehen");
+    PIEV = { pie:pie, hour:$("pie-hour"), cake:$("pie-cake"), stage:$("pie-stage") };
+    PIEV.clock = clockDraggable(clk, {
+      get:       function(){ return { h:PIE.h, m:PIE.m }; },
+      set:       pieFromClock,
+      snap:      function(){ return 5; },                 // strukturiert: 5-Minuten-Schritte
+      disabled:  function(){ return PIE.busy; },
+      mode:      function(){ return state.clock; },
+      onRelease: pieSpeak
+    });
     Array.prototype.forEach.call(document.querySelectorAll("#pie-pad button"), function(b){
       b.onclick = function(){ pieChange(parseInt(b.getAttribute("data-d"), 10)); };
     });
     Array.prototype.forEach.call(document.querySelectorAll("#p-pie [data-hd]"), function(b){
       b.onclick = function(){ pieHourStep(parseInt(b.getAttribute("data-hd"), 10)); };
     });
+  }
+  // Zeiger der Uhr gezogen: Kuchen & Stunde folgen sofort (ohne Flug-Animation).
+  // Überquert der Minutenzeiger die 12, wird sichtbar gebündelt/entbündelt (Pop + Hinweis).
+  function pieFromClock(h, m, hand){
+    var h0 = PIE.h, dh = ((h - h0 + 36) % 24) - 12;
+    PIE.h = h; PIE.m = m;
+    pieShow(h, m);
+    if(dh === 0) return;                                 // Hinweis vom Bündeln bleibt beim Weiterziehen stehen
+    piePop();
+    var step = dh > 0 ? 1 : -1, day = pieDayHint(h0, { h:h, hourDelta:step });
+    if(hand === "min") pieFeedback(step > 0 ? "60 Minuten sind voll — das ist eine Stunde!" : "Eine Stunde wird wieder zu 60 Minuten.", day);
+    else $("pie-fb").innerHTML = day ? '<span class="pie-day">' + day + '</span>' : "";
   }
   // Stunde direkt ±1 (Minuten bleiben) — wie + / − über dem Zahlenhaus
   function pieHourStep(d){
@@ -1879,7 +2004,7 @@
   function pieShow(h, m){
     PIEV.hour.textContent = pieHourText(h);
     PIEV.pie.set(m);
-    PIEV.clock.set(h, m);
+    PIEV.clock.sync();
     $("pie-digital").innerHTML = timeDigitalHTML(h, m);
     $("pie-spoken").innerHTML = timeSpokenHTML(h, m);
     var hh = pieHourText(h);
@@ -1889,6 +2014,7 @@
   function pieLock(on){
     PIE.busy = on;
     PIEV.stage.classList.toggle("locked", on);
+    PIEV.clock.lock(on);
     var els = Array.prototype.slice.call(document.querySelectorAll("#pie-pad button, #p-pie [data-hd]")).concat(PIEV.pie.sectors);
     els.forEach(function(el){ if(on) el.setAttribute("aria-disabled", "true"); else el.removeAttribute("aria-disabled"); });
   }
@@ -2212,100 +2338,25 @@
 
   /* ---- Analoguhr stellen: Zeiger ziehen (Pointer) und Pfeiltasten ---- */
   function stBuildAnalog(){
-    var box = $("st-analog");
-    var clk = clockBuild(box, { size:260 });
-    var svg = clk.svg;
-    svg.setAttribute("role", "group");
-    svg.setAttribute("aria-label", "Uhr zum Stellen");
-    var pin = svg.querySelector(".clk-pin");
-    Array.prototype.forEach.call(svg.querySelectorAll(".clk-num"), function(n){ n.setAttribute("aria-hidden", "true"); });
-    var ghost = {}, g = {}, hit = {};
-    [["hour", clk.hourHand, 50, 30, "Stundenzeiger (kurz)", 1, 12],
-     ["min",  clk.minHand,  22, 24, "Minutenzeiger (lang)", 0, 59]].forEach(function(d){
-      var k = d[0];
-      ghost[k] = svgEl("line", { "class":"st-ghost " + k, x1:100, y1:100, x2:100, y2:d[2] + 2, visibility:"hidden" }, svg);
-      g[k] = svgEl("g", { "class":"st-hand " + k, tabindex:"0", role:"slider", "aria-label":d[4],
-                         "aria-valuemin":d[5], "aria-valuemax":d[6] }, svg);
-      hit[k] = svgEl("line", { "class":"st-hit", x1:100, y1:100, x2:100, y2:d[2] - 6, "stroke-width":d[3] }, g[k]);
-      g[k].appendChild(d[1]);
-      g[k].addEventListener("keydown", function(e){ stKey(k, e); });
+    var clk = clockBuild($("st-analog"), { size:260 });
+    clk.svg.setAttribute("aria-label", "Uhr zum Stellen");
+    SV = clockDraggable(clk, {
+      get:      function(){ return ST.cur; },
+      set:      function(h, m){ ST.cur = { h:h, m:m }; stSync(); },
+      snap:     stSnap,
+      disabled: function(){ return ST.done; },
+      mode:     function(){ return 12; },
+      onEnter:  stCheck
     });
-    svg.appendChild(pin);                                     // Achse wieder obenauf
-    svg.addEventListener("pointerdown", stPointerDown);
-    svg.addEventListener("pointermove", stPointerMove);
-    svg.addEventListener("pointerup", stPointerUp);
-    svg.addEventListener("pointercancel", stPointerUp);
-    svg.addEventListener("lostpointercapture", stPointerUp);
-    SV = { clk:clk, g:g, hit:hit, ghost:ghost };
     stSync();
   }
   function stSync(){
     if(!SV || !stIsAnalog()) return;
-    var c = ST.cur;
-    SV.clk.set(c.h, c.m);
-    SV.hit.hour.setAttribute("transform", SV.clk.hourHand.getAttribute("transform"));
-    SV.hit.min.setAttribute("transform", SV.clk.minHand.getAttribute("transform"));
-    var txt = ZRTime.spoken(c.h, c.m, 12);
-    SV.g.hour.setAttribute("aria-valuenow", (c.h % 12) || 12);
-    SV.g.min.setAttribute("aria-valuenow", c.m);
-    SV.g.hour.setAttribute("aria-valuetext", txt);
-    SV.g.min.setAttribute("aria-valuetext", txt);
+    SV.sync();
     SV.g.hour.classList.remove("st-off"); SV.g.min.classList.remove("st-off");
   }
   function stSetCur(h, m){ ST.cur = { h:h, m:m }; stSync(); }
-  function stDragTo(hand, deg){
-    var c = ST.cur;
-    if(hand === "min") ST.cur = ZRTime.dragMinute(c.h, c.m, deg, stSnap());
-    else ST.cur = { h:ZRTime.hourFromAngle(deg - c.m * 0.5, c.h), m:c.m };   // Stundenzeiger steht um m/2 Grad weiter
-    stSync();
-  }
-  function stPoint(e){
-    var r = SV.clk.svg.getBoundingClientRect();
-    var x = (e.clientX - r.left) * 200 / r.width - 100, y = (e.clientY - r.top) * 200 / r.height - 100;
-    var deg = Math.atan2(x, -y) * 180 / Math.PI;
-    return { r:Math.sqrt(x*x + y*y), deg:(deg + 360) % 360 };
-  }
-  function stAngDist(a, b){ var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
-  function stPickHand(p){
-    if(p.r < 8 || p.r > 100) return null;
-    var a = ZRTime.angles(ST.cur.h, ST.cur.m);
-    var dh = stAngDist(p.deg, a.hour), dm = stAngDist(p.deg, a.minute);
-    if(dh < 35 && dm < 35 && stAngDist(a.hour, a.minute) < 30) return p.r < 54 ? "hour" : "min";
-    if(Math.min(dh, dm) >= 35) return null;
-    return dh < dm ? "hour" : "min";
-  }
-  function stPointerDown(e){
-    if(ST.done || !SV || ST.drag || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
-    var p = stPoint(e), hand = stPickHand(p);
-    if(!hand) return;
-    e.preventDefault();
-    ST.drag = hand; ST.pid = e.pointerId;
-    try{ SV.clk.svg.setPointerCapture(e.pointerId); }catch(err){}
-    SV.g[hand].classList.add("grab");
-    try{ SV.g[hand].focus({ preventScroll:true }); }catch(err){}
-    stDragTo(hand, p.deg);
-  }
-  function stPointerMove(e){
-    if(!ST.drag || ST.done || e.pointerId !== ST.pid) return;
-    e.preventDefault();
-    stDragTo(ST.drag, stPoint(e).deg);
-  }
-  function stPointerUp(e){
-    if(!ST.drag || e.pointerId !== ST.pid) return;
-    SV.g[ST.drag].classList.remove("grab");
-    ST.drag = null;
-    try{ SV.clk.svg.releasePointerCapture(e.pointerId); }catch(err){}
-  }
-  function stKey(hand, e){
-    if(e.key === "Enter"){ e.preventDefault(); stCheck(); return; }
-    var dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowDown") ? -1 : 0;
-    if(!dir) return;
-    e.preventDefault();
-    if(ST.done) return;
-    var step = hand === "min" ? stSnap() : 60;
-    var r = ZRTime.add(ST.cur.h, ST.cur.m, dir * step);
-    stSetCur(r.h, r.m);
-  }
+  function stDragTo(hand, deg){ SV.dragTo(hand, deg); }
 
   /* ---- Digitalzeit schreiben: zwei Felder, Ziffern-Pad + Tastatur ---- */
   function stBindDigital(){
@@ -2356,10 +2407,7 @@
   }
   function stLock(on){
     Array.prototype.forEach.call(document.querySelectorAll("#st-keys button, .st-field"), function(b){ b.disabled = on; });
-    if(SV) ["hour", "min"].forEach(function(k){
-      if(on){ SV.g[k].removeAttribute("tabindex"); SV.g[k].setAttribute("aria-disabled", "true"); }
-      else { SV.g[k].setAttribute("tabindex", "0"); SV.g[k].removeAttribute("aria-disabled"); }
-    });
+    if(SV) SV.lock(on);
   }
 
   /* ---- Prüfen und Rückmeldung ---- */
