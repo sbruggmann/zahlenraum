@@ -357,6 +357,18 @@
   }
   .pie-pad button:hover { transform:translateY(-2px); }
   .pie-pad button[aria-disabled="true"] { opacity:.45; cursor:default; transform:none; }
+  /* Uhr lesen */
+  .rd-game, .rd-end { display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+  .rd-small { padding:8px 16px; font-size:.9rem; }
+  .rd-prompt { font-family:var(--font-display); font-weight:800; font-size:clamp(1.5rem,6vw,2.1rem); line-height:1.25; min-height:64px;
+    display:flex; align-items:center; justify-content:center; text-align:center; max-width:100%; }
+  .rd-opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; max-width:440px; }
+  .rd-opts .opt { font-size:1.05rem; line-height:1.25; min-height:64px; padding:8px; display:flex; align-items:center; justify-content:center; }
+  .rd-opts .opt.rd-analog { padding:6px; }
+  .rd-opts .opt .clk-wrap { pointer-events:none; }
+  .rd-opts .opt.right .c-hour, .rd-opts .opt.right .c-min,
+  .rd-opts .opt.wrong .c-hour, .rd-opts .opt.wrong .c-min { color:inherit; }
+  .rd-endbtns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
   .pie-fb { text-align:center; }
   .pie-fb .pie-day { display:block; font-size:1rem; color:var(--muted); margin-top:4px; }
   .pie-flyer { position:fixed; transform-origin:50% 50%; line-height:0;
@@ -471,7 +483,35 @@
 
     <!-- UHR LESEN -->
     <section class="panel" id="p-read" role="tabpanel" aria-labelledby="tab-read" hidden>
-      <p class="hint">Kommt gleich.</p>
+      <p class="hint"><b>Uhr lesen.</b> Eine Uhrzeit erscheint auf eine Art — finde dieselbe Uhrzeit in einer anderen Darstellung. Schau auf die Zeiger und ihre Stellung, zähle nicht Strich für Strich.</p>
+      <div class="center">
+        <div id="rd-levels">
+          <div class="hs-tiles">
+            <button class="hs-tile" data-level="1"><span class="tt">Volle &amp; halbe Stunde</span><span class="stars" role="img" aria-label="1 von 3 Sternen">⭐</span><span class="td">Minutenzeiger oben oder unten.</span></button>
+            <button class="hs-tile" data-level="2"><span class="tt">Viertel &amp; 5 Minuten</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Die Zahlen der Uhr als Fünferschritte.</span></button>
+            <button class="hs-tile" data-level="3"><span class="tt">Jede Minute</span><span class="stars" role="img" aria-label="3 von 3 Sternen">⭐⭐⭐</span><span class="td">Auch zwischen den Zahlen.</span></button>
+          </div>
+        </div>
+        <div id="rd-game" class="rd-game" hidden>
+          <div class="hs-gamebar">
+            <span class="hs-progress" id="rd-progress" aria-live="polite"></span>
+            <button class="btn ghost rd-small" id="rd-levelbtn">Level wählen</button>
+          </div>
+          <div class="rd-prompt" id="rd-prompt"></div>
+          <button class="btn ghost rd-small" id="rd-speak" aria-label="Nochmal vorlesen" hidden>🔊 Nochmal hören</button>
+          <div class="q" id="rd-q"></div>
+          <div class="rd-opts" id="rd-opts"></div>
+          <div class="feedback rd-fb" id="rd-fb" aria-live="polite"></div>
+          <button class="btn wood" id="rd-next" hidden>Weiter →</button>
+        </div>
+        <div id="rd-end" class="rd-end" hidden>
+          <div class="q" id="rd-endtext"></div>
+          <div class="rd-endbtns">
+            <button class="btn wood" id="rd-again">Nochmal</button>
+            <button class="btn ghost" id="rd-nextlevel">Nächstes Level</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- UHR STELLEN -->
@@ -1834,6 +1874,138 @@
         });
       });
     }
+  }
+
+  /* =========================================================
+     REITER: UHR LESEN (Spiel)
+     Zustand RD. Eine Zeit in Darstellung "from", Antwort-Chips in "to".
+     Falsche Wahl wird nur kurz markiert, nicht gesperrt.
+     ========================================================= */
+  var RD = { level:1, target:null, from:"analog", to:"spoken", round:0, hits:0, tok:0, missed:false, done:false };
+  var RD_ROUNDS = 8;
+  var RD_PAIRS = [["analog","spoken"], ["digital","analog"], ["spoken","digital"],
+                  ["analog","digital"], ["spoken","analog"], ["digital","spoken"]];
+  var RD_QUESTION = { spoken:"Wie sagt man das?", digital:"Wie schreibt man das?", analog:"Welche Uhr zeigt das?" };
+  var RD_BOUND = false;
+  function rdSpokenText(t){ return ZRTime.spoken(t.h, t.m, state.clock); }
+  function rdShow(id, on){ $(id).hidden = !on; }
+  function rdEnter(){
+    if(!RD_BOUND){
+      RD_BOUND = true;
+      Array.prototype.forEach.call(document.querySelectorAll("#p-read .hs-tile[data-level]"), function(tile){
+        tile.onclick = function(){ rdStart(parseInt(tile.getAttribute("data-level"), 10)); };
+      });
+      $("rd-levelbtn").onclick = rdEnter;
+      $("rd-next").onclick = rdNext;
+      $("rd-speak").onclick = function(){ if(RD.target) speak(rdSpokenText(RD.target)); };
+      $("rd-again").onclick = function(){ rdStart(RD.level); };
+      $("rd-nextlevel").onclick = function(){ rdStart(Math.min(3, RD.level + 1)); };
+    }
+    RD.tok++;
+    rdShow("rd-levels", true); rdShow("rd-game", false); rdShow("rd-end", false);
+  }
+  function rdStart(level){
+    RD.level = level; RD.round = 0; RD.hits = 0; RD.tok++;
+    rdShow("rd-levels", false); rdShow("rd-end", false); rdShow("rd-game", true);
+    rdRound();
+  }
+  function rdRound(){
+    var pair = RD_PAIRS[RD.round % RD_PAIRS.length];
+    RD.from = pair[0]; RD.to = pair[1]; RD.missed = false; RD.done = false;
+    RD.target = ZRTime.randomTime(RD.level, state.clock);
+    var t = RD.target;
+    $("rd-progress").textContent = "Aufgabe " + (RD.round + 1) + " von " + RD_ROUNDS;
+    var pr = $("rd-prompt");
+    pr.innerHTML = "";
+    if(RD.from === "analog"){
+      var c = clockBuild(pr, { size:200, dayIcon:true }); c.set(t.h, t.m);
+    } else if(RD.from === "digital"){
+      pr.innerHTML = "<span>" + timeDigitalHTML(t.h, t.m) + "</span>";
+    } else {
+      pr.innerHTML = "<span>" + timeSpokenHTML(t.h, t.m) + "</span>";
+    }
+    rdShow("rd-speak", RD.from === "spoken");
+    $("rd-q").textContent = RD_QUESTION[RD.to];
+    var items = hsShuffle([t].concat(ZRTime.distractors(t, RD.level, state.clock, 3)));
+    var box = $("rd-opts"); box.innerHTML = "";
+    items.forEach(function(it){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt rd-" + RD.to;
+      if(ZRTime.same(it, t, state.clock)) b.dataset.right = "1";
+      if(RD.to === "analog"){
+        b.setAttribute("aria-label", rdSpokenText(it));
+        var holder = document.createElement("span");
+        b.appendChild(holder);
+        var mc = clockBuild(holder, { size:90, dayIcon:true }); mc.set(it.h, it.m);
+        mc.svg.setAttribute("aria-hidden", "true"); mc.svg.removeAttribute("role"); mc.svg.removeAttribute("aria-label");
+      } else if(RD.to === "digital"){
+        b.innerHTML = "<span>" + timeDigitalHTML(it.h, it.m) + "</span>";
+      } else {
+        b.innerHTML = "<span>" + timeSpokenHTML(it.h, it.m) + "</span>";
+      }
+      b.onclick = function(){ rdPick(b, it); };
+      box.appendChild(b);
+    });
+    var fb = $("rd-fb"); fb.textContent = ""; fb.className = "feedback rd-fb";
+    rdShow("rd-next", false);
+    $("rd-next").textContent = (RD.round === RD_ROUNDS - 1) ? "Fertig ✓" : "Weiter →";
+    if(RD.from === "spoken") speak(rdSpokenText(t));
+  }
+  function rdRightText(t){
+    var m = t.m;
+    if(m === 0)  return "Der Minutenzeiger zeigt nach oben — das ist eine volle Stunde.";
+    if(m === 30) return "Der Minutenzeiger zeigt nach unten — das ist halb.";
+    if(m === 15) return "Viertel: der Minutenzeiger steht bei der 3.";
+    if(m === 45) return "Viertel: der Minutenzeiger steht bei der 9.";
+    var n = Math.floor(m / 5) || 12;
+    if(m % 5 === 0) return "Der lange Zeiger steht bei der " + n + " — das sind " + m + " Minuten.";
+    return "Der lange Zeiger steht kurz nach der " + n + " — das sind " + m + " Minuten.";
+  }
+  function rdWrongText(t, p){
+    var sameH = (t.h % 12) === (p.h % 12), sameM = t.m === p.m;
+    if(sameM && !sameH && t.m >= 25 && t.m <= 35){
+      var w = ZRTime.wordHour(t.h + 1, false);
+      return t.m === 30
+        ? "Fast! Halb " + w + " heisst: die halbe Stunde auf dem Weg zu " + w + "."
+        : "Fast! Bei „halb " + w + "“ denk an die halbe Stunde auf dem Weg zu " + w + ".";
+    }
+    if(!sameM && p.m === (t.h % 12) * 5 && (p.h % 12) === Math.round(t.m / 5) % 12)
+      return "Die Zeiger sind vertauscht: der kurze Zeiger zeigt die Stunde, der lange die Minuten.";
+    if(sameH && sameM) return "Stunde und Minuten stimmen — achte auf die Tageszeit.";
+    if(sameH) return "Die Stunde stimmt — schau nochmal auf die Minuten: Wo steht der lange Zeiger?";
+    if(sameM) return "Die Minuten stimmen — schau nochmal auf die Stunde: Wo steht der kurze Zeiger?";
+    return "Noch nicht ganz. Schau erst auf die Stunde, dann auf die Minuten.";
+  }
+  function rdPick(btn, it){
+    if(RD.done) return;
+    var fb = $("rd-fb");
+    if(ZRTime.same(it, RD.target, state.clock)){
+      RD.done = true;
+      if(!RD.missed) RD.hits++;
+      btn.classList.remove("wrong"); btn.classList.add("right");
+      Array.prototype.forEach.call($("rd-opts").children, function(o){ o.setAttribute("aria-disabled", "true"); });
+      fb.className = "feedback rd-fb good";
+      fb.textContent = "Richtig! " + rdRightText(RD.target);
+      rdShow("rd-next", true);
+      $("rd-next").focus();
+    } else {
+      RD.missed = true;
+      btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+      var tok = RD.tok, rnd = RD.round;
+      window.setTimeout(function(){ if(tok === RD.tok && rnd === RD.round) btn.classList.remove("wrong"); }, 700);
+      fb.className = "feedback rd-fb bad";
+      fb.textContent = rdWrongText(RD.target, it);
+    }
+  }
+  function rdNext(){
+    if(!RD.done) return;
+    RD.round++;
+    if(RD.round >= RD_ROUNDS){
+      rdShow("rd-game", false); rdShow("rd-end", true);
+      $("rd-endtext").textContent = "Du hast " + RD.hits + " von " + RD_ROUNDS + " auf Anhieb erkannt.";
+      rdShow("rd-nextlevel", RD.level < 3);
+      $("rd-again").focus();
+    } else rdRound();
   }
 
   /* =========================================================
