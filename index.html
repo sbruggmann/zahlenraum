@@ -331,6 +331,41 @@
   .pie-svg .pie-q { stroke:var(--ink); stroke-width:3.5; stroke-linecap:round; pointer-events:none; }
   .pie-svg .pie-rim { fill:none; stroke:var(--line-strong); stroke-width:2; pointer-events:none; }
 
+  /* ---------- Reiter Minuten-Kuchen ---------- */
+  .pie-stage { display:flex; flex-wrap:wrap; gap:clamp(14px,4vw,36px); justify-content:center; align-items:center; max-width:100%; }
+  .pie-main { display:flex; gap:clamp(10px,3vw,24px); align-items:center; }
+  .pie-col { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .pie-hour { font-family:var(--font-display); font-weight:800; font-size:clamp(4rem,17vw,6.5rem); line-height:1;
+     min-width:1.3em; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+  .pie-hour.pop { animation:hourpop .45s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes hourpop { 0%{transform:scale(1);} 45%{transform:scale(1.4);} 100%{transform:scale(1);} }
+  .pie-cap { font-size:.85rem; letter-spacing:.02em; }
+  .pie-cake { width:clamp(170px,48vw,220px); line-height:0;
+     transition:transform .35s cubic-bezier(.3,1.4,.5,1), filter .35s ease; }
+  .pie-cake .pie-svg { display:block; width:100%; }
+  .pie-cake.lift { transform:translateY(-10px) scale(1.07); filter:drop-shadow(0 0 10px var(--minute)) brightness(1.08); }
+  .pie-stage.locked .pie-svg .sec { cursor:default; }
+  .pie-texts { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .pie-digital { font-family:var(--font-display); font-weight:800; font-size:clamp(1.6rem,6vw,2.1rem); font-variant-numeric:tabular-nums; }
+  .pie-spoken { font-family:var(--font-display); font-weight:700; font-size:clamp(1.1rem,4.2vw,1.35rem); min-height:1.4em; }
+  .pie-pad { display:grid; grid-template-columns:repeat(6,auto); gap:9px; justify-content:center; }
+  .pie-pad button {
+    font-family:var(--font-display); font-weight:800; font-size:1.3rem; font-variant-numeric:tabular-nums;
+    min-width:62px; min-height:56px; padding:0 8px; border-radius:14px;
+    border:1px solid var(--line-strong); background:var(--card); color:var(--minute);
+    cursor:pointer; box-shadow:var(--shadow); transition:transform .08s, opacity .2s;
+  }
+  .pie-pad button:hover { transform:translateY(-2px); }
+  .pie-pad button[aria-disabled="true"] { opacity:.45; cursor:default; transform:none; }
+  .pie-fb { text-align:center; }
+  .pie-fb .pie-day { display:block; font-size:1rem; color:var(--muted); margin-top:4px; }
+  .pie-flyer { position:fixed; transform-origin:50% 50%; line-height:0;
+     transition:transform .6s cubic-bezier(.4,0,.2,1); will-change:transform; }
+  .pie-flyer .pie-svg { width:100%; display:block; }
+  .pie-flycover { position:absolute; inset:5%; border-radius:50%; background:var(--hour); opacity:0;
+     transition:opacity .3s ease .18s; }
+  @media (max-width:520px){ .pie-pad { grid-template-columns:repeat(3,auto); } }
+
   @media (max-width:520px){ .brand p{display:none;} }
   @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition:none !important; } }
   :focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:6px; }
@@ -401,7 +436,37 @@
 
     <!-- MINUTEN-KUCHEN -->
     <section class="panel" id="p-pie" role="tabpanel" aria-labelledby="tab-pie" hidden>
-      <p class="hint">Kommt gleich.</p>
+      <p class="hint"><span><b>Minuten-Kuchen.</b> Eine Stunde hat 60 Minuten — 12 Stücke zu je 5 Minuten. Ist der Kuchen voll, wird er zu einer Stunde.</span></p>
+      <div class="center">
+        <div class="pie-stage" id="pie-stage">
+          <div class="pie-main">
+            <div class="pie-col">
+              <div class="pie-hour c-hour" id="pie-hour">3</div>
+              <div class="pie-cap c-hour">Stunden</div>
+            </div>
+            <div class="pie-col">
+              <div class="pie-cake" id="pie-cake"></div>
+              <div class="pie-cap c-min">Minuten</div>
+            </div>
+          </div>
+          <div class="pie-side">
+            <div id="pie-clock"></div>
+          </div>
+        </div>
+        <div class="pie-texts">
+          <div class="pie-digital" id="pie-digital"></div>
+          <div class="pie-spoken" id="pie-spoken" aria-live="polite"></div>
+        </div>
+        <div class="pie-pad" id="pie-pad">
+          <button data-d="-15" aria-label="15 Minuten weniger">−15</button>
+          <button data-d="-5"  aria-label="5 Minuten weniger">−5</button>
+          <button data-d="-1"  aria-label="1 Minute weniger">−1</button>
+          <button data-d="1"   aria-label="1 Minute mehr">+1</button>
+          <button data-d="5"   aria-label="5 Minuten mehr">+5</button>
+          <button data-d="15"  aria-label="15 Minuten mehr">+15</button>
+        </div>
+        <div class="feedback pie-fb" id="pie-fb" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- UHR LESEN -->
@@ -1624,6 +1689,151 @@
       if(p.kind === "minute") return '<span class="c-min">' + t + '</span>';
       return t;
     }).join(" ");
+  }
+
+  /* =========================================================
+     REITER: MINUTEN-KUCHEN (Sandkasten, Bündeln bei 60)
+     Zustand PIE: Zielzeit wird sofort gesetzt; die Animation zeigt
+     nur den Weg dorthin (Token bricht veraltete Schritte ab).
+     ========================================================= */
+  var PIE = { h:3, m:0, busy:false, tok:0 };
+  var PV = null;                                       // {pie, clock, hour, cake, stage}
+  function pieBuildUI(){
+    var pie = pieBuild($("pie-cake"));
+    pie.svg.setAttribute("role", "group");             // Kinder sind bedienbare Knöpfe
+    pie.sectors.forEach(function(g, k){
+      var target = 5 * (k + 1);
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", k === 11 ? "auf 60 Minuten – eine ganze Stunde" : "auf " + target + " Minuten");
+      g.addEventListener("click", function(){ pieSector(k); });
+      g.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " " || e.key === "Spacebar"){ e.preventDefault(); pieSector(k); }
+      });
+    });
+    PV = { pie:pie, clock:clockBuild($("pie-clock"), { size:130, dayIcon:true }),
+           hour:$("pie-hour"), cake:$("pie-cake"), stage:$("pie-stage") };
+    Array.prototype.forEach.call(document.querySelectorAll("#pie-pad button"), function(b){
+      b.onclick = function(){ pieChange(parseInt(b.getAttribute("data-d"), 10)); };
+    });
+  }
+  function pieHourText(h){ return ZRTime.digital(h, 0, state.clock).hh; }
+  function pieShow(h, m){
+    PV.hour.textContent = pieHourText(h);
+    PV.pie.set(m);
+    PV.clock.set(h, m);
+    $("pie-digital").innerHTML = timeDigitalHTML(h, m);
+    $("pie-spoken").innerHTML = timeSpokenHTML(h, m);
+  }
+  function pieLock(on){
+    PIE.busy = on;
+    PV.stage.classList.toggle("locked", on);
+    var els = Array.prototype.slice.call(document.querySelectorAll("#pie-pad button")).concat(PV.pie.sectors);
+    els.forEach(function(el){ if(on) el.setAttribute("aria-disabled", "true"); else el.removeAttribute("aria-disabled"); });
+  }
+  function pieCleanup(){
+    Array.prototype.forEach.call(document.querySelectorAll(".pie-fly"), function(o){ o.remove(); });
+    if(PV){ PV.cake.classList.remove("lift"); PV.hour.classList.remove("pop"); }
+  }
+  function pieEnter(){
+    if(!PV) pieBuildUI();
+    PIE.tok++; pieCleanup(); pieLock(false);
+    $("pie-fb").innerHTML = "";
+    pieShow(PIE.h, PIE.m);
+  }
+  function pieSector(k){
+    if(PIE.busy) return;
+    pieChange(5 * (k + 1) - PIE.m);                     // k=11 -> 60 -> bündeln
+  }
+  function pieDayHint(h0, r){
+    if(state.clock === 24){
+      if(r.hourDelta > 0 && r.h === 0) return "Ein neuer Tag beginnt 🌙→☀️";
+      if(r.hourDelta < 0 && h0 === 0)  return "Zurück zum Tag davor ☀️←🌙";
+    } else {
+      if(r.hourDelta > 0 && pieHourText(h0) === "12") return "Nach zwölf kommt wieder eins.";
+      if(r.hourDelta < 0 && pieHourText(r.h) === "12") return "Vor eins kommt zwölf.";
+    }
+    return "";
+  }
+  function pieFeedback(main, day){
+    $("pie-fb").innerHTML = main + (day ? '<span class="pie-day">' + day + '</span>' : "");
+  }
+  function piePop(){
+    PV.hour.classList.remove("pop"); void PV.hour.offsetWidth; PV.hour.classList.add("pop");
+  }
+  // Kuchen kontinuierlich von a nach b füllen/leeren (kein Einzelschritt-Zählen)
+  function pieSweep(a, b, alive, cb){
+    if(a === b){ cb(); return; }
+    var ms = Math.min(360, Math.max(140, Math.abs(b - a) * 14)), t0 = null;
+    function step(ts){
+      if(!alive()) return;
+      if(t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / ms), e = 1 - Math.pow(1 - p, 2);
+      PV.pie.set(a + (b - a) * e);
+      if(p < 1) window.requestAnimationFrame(step); else { PV.pie.set(b); cb(); }
+    }
+    window.requestAnimationFrame(step);
+  }
+  // Voller Kuchen fliegt zwischen Kuchen und Stundenzahl (toHour: Bündeln, sonst Entbündeln)
+  function pieFly(toHour, alive, cb){
+    var pr = PV.pie.svg.getBoundingClientRect(), hr = PV.hour.getBoundingClientRect();
+    var W = pr.width;
+    var dx = (hr.left + hr.width/2) - (pr.left + pr.width/2);
+    var dy = (hr.top + hr.height/2) - (pr.top + pr.height/2);
+    var s = Math.max(0.12, (hr.height * 0.5) / W);
+    var atHour = "translate(" + dx + "px," + dy + "px) scale(" + s + ")";
+    var ov = document.createElement("div"); ov.className = "fly-overlay pie-fly"; ov.setAttribute("aria-hidden", "true");
+    var fl = document.createElement("div"); fl.className = "pie-flyer";
+    fl.style.left = pr.left + "px"; fl.style.top = pr.top + "px"; fl.style.width = fl.style.height = W + "px";
+    var mini = pieBuild(fl); mini.set(60);
+    mini.svg.removeAttribute("role"); mini.svg.style.maxWidth = "none";
+    var cover = document.createElement("div"); cover.className = "pie-flycover"; fl.appendChild(cover);
+    if(!toHour){ fl.style.transform = atHour; cover.style.opacity = "1"; cover.style.transitionDelay = ".1s"; }
+    ov.appendChild(fl); document.body.appendChild(ov);
+    fl.getBoundingClientRect();                        // Reflow: Startlage fixieren
+    window.requestAnimationFrame(function(){
+      fl.style.transform = toHour ? atHour : "none";
+      cover.style.opacity = toHour ? "1" : "0";
+    });
+    window.setTimeout(function(){ ov.remove(); if(alive()) cb(); }, 640);
+  }
+  function pieSpeak(){ speak(ZRTime.spoken(PIE.h, PIE.m, state.clock)); }
+  function pieChange(delta){
+    if(PIE.busy || isNaN(delta)) return;
+    var h0 = PIE.h, m0 = PIE.m, r = ZRTime.add(h0, m0, delta);
+    PIE.h = r.h; PIE.m = r.m;
+    if(r.hourDelta === 0){ $("pie-fb").innerHTML = ""; pieShow(r.h, r.m); pieSpeak(); return; }
+    var main = r.hourDelta > 0 ? "60 Minuten sind voll — das ist eine Stunde!" : "Eine Stunde wird wieder zu 60 Minuten.";
+    var day = pieDayHint(h0, r);
+    if(pvReduced()){ pieShow(r.h, r.m); pieFeedback(main, day); pieSpeak(); return; }
+    var tok = ++PIE.tok;
+    function alive(){ return tok === PIE.tok && state.mode === "pie"; }
+    function done(){ if(!alive()) return; pieShow(r.h, r.m); pieLock(false); pieSpeak(); }
+    function later(ms, fn){ window.setTimeout(function(){ if(alive()) fn(); }, ms); }
+    pieLock(true);
+    $("pie-fb").innerHTML = "";
+    if(r.hourDelta > 0){
+      // Bündeln: auffüllen bis 60 → Kuchen hebt sich → fliegt zur Stunde → Stunde +1 → Rest auffüllen
+      pieSweep(m0, 60, alive, function(){
+        PV.cake.classList.add("lift"); pieFeedback(main, day);
+        later(420, function(){
+          pieFly(true, alive, function(){
+            PV.hour.textContent = pieHourText(r.h); piePop();
+            later(260, function(){ pieSweep(0, r.m, alive, done); });
+          });
+          PV.pie.set(0); PV.cake.classList.remove("lift");
+        });
+      });
+    } else {
+      // Entbündeln: Minuten wegnehmen bis 0 → Stunde gibt einen vollen Kuchen ab → Rest abziehen
+      pieSweep(m0, 0, alive, function(){
+        PV.hour.textContent = pieHourText(r.h); piePop(); pieFeedback(main, day);
+        pieFly(false, alive, function(){
+          PV.pie.set(60); PV.cake.classList.add("lift");
+          later(380, function(){ PV.cake.classList.remove("lift"); pieSweep(60, r.m, alive, done); });
+        });
+      });
+    }
   }
 
   /* =========================================================
