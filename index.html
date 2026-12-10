@@ -334,32 +334,43 @@
 
   /* ---------- Reiter Minuten-Kuchen ---------- */
   /* vier synchrone Darstellungen als beschriftete Karten; Stunde + Kuchen bilden zusammen EINE Karte */
-  .pie-stage { display:grid; grid-template-columns:auto auto; gap:14px; justify-content:center; align-items:stretch; max-width:100%; }
+  /* feste Spaltenbreiten + Mindesthöhen: die vier Karten bleiben gleich gross, egal welche Uhrzeit (auch 24 h) */
+  .pie-stage { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:14px; align-items:stretch; width:min(100%,720px); }
   .pie-card { position:relative; border:1px solid var(--line-strong); border-radius:16px; background:var(--card);
      padding:26px 16px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-width:0; }
   .pie-label { position:absolute; top:-.75em; left:14px; padding:1px 9px; border-radius:999px; background:var(--sunk);
      border:1px solid var(--line-strong); color:var(--muted); font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
   .pie-model { grid-row:span 1; background:var(--sunk); padding:30px clamp(14px,3vw,26px) 16px; }
-  .pie-pair { display:flex; gap:clamp(6px,2vw,14px); align-items:center; }
+  .pie-pair { display:flex; gap:clamp(6px,2vw,14px); align-items:center; justify-content:center; width:100%; min-width:0; }
+  .pie-pair > .pie-col:last-child { flex:1 1 0; min-width:0; max-width:220px; }   /* Kuchen schrumpft mit der Karte */
   .pie-and { color:var(--muted); font-weight:700; font-family:var(--font-display); font-size:1.05rem; padding-bottom:1.4em; }
   .pie-col { display:flex; flex-direction:column; align-items:center; gap:4px; }
-  .pie-hhead { display:flex; align-items:center; gap:0; }     /* − Stunde + wie im Zahlenhaus, eng an der Zahl */
-  .pie-hhead .pie-hour { min-width:0; padding:0 2px; }
+  /* − Stunde + wie im Zahlenhaus, eng an der Zahl; feste Breite für zwei Ziffern, damit nichts springt */
+  .pie-hhead { display:flex; align-items:center; justify-content:center; gap:0;
+     font-size:clamp(3.4rem,8vw,5rem); width:calc(1.5em + 56px); }
+  .pie-hhead .pie-hour { min-width:0; padding:0 .12em; font-size:1em; letter-spacing:0; }
   .pie-hhead .pv-step { opacity:.6; }
-  .pie-sum { font-family:var(--font-display); font-weight:700; font-size:1.05rem; }
-  @media (max-width:640px){ .pie-stage { grid-template-columns:1fr; } }
+  .pie-sum { font-family:var(--font-display); font-weight:700; font-size:1.05rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #pie-clock svg { width:min(220px,64vw); height:auto; }
+  @media (max-width:640px){
+    .pie-stage { grid-template-columns:minmax(0,1fr); }
+    #pie-stage .pie-model { padding-left:10px; padding-right:10px; }
+    #pie-stage .pie-hhead { font-size:3.4rem; width:calc(1.55em + 52px); }
+    #pie-stage .pie-and { font-size:.95rem; }
+  }
   .pie-hour { font-family:var(--font-display); font-weight:800; font-size:clamp(4rem,17vw,6.5rem); line-height:1;
      min-width:1.3em; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
   .pie-hour.pop { animation:hourpop .45s cubic-bezier(.3,1.6,.5,1); }
   @keyframes hourpop { 0%{transform:scale(1);} 45%{transform:scale(1.4);} 100%{transform:scale(1);} }
   .pie-cap { font-size:.85rem; letter-spacing:.02em; font-weight:700; }
-  .pie-cake { width:clamp(170px,48vw,220px); line-height:0;
+  .pie-cake { width:100%; max-width:220px; line-height:0;
      transition:transform .35s cubic-bezier(.3,1.4,.5,1), filter .35s ease; }
   .pie-cake .pie-svg { display:block; width:100%; }
   .pie-cake.lift { transform:translateY(-10px) scale(1.07); filter:drop-shadow(0 0 10px var(--minute)) brightness(1.08); }
   .pie-stage.locked .pie-svg .sec { cursor:default; }
   .pie-digital { font-family:var(--font-display); font-weight:800; font-size:clamp(1.6rem,6vw,2.1rem); font-variant-numeric:tabular-nums; }
-  .pie-spoken { font-family:var(--font-display); font-weight:700; font-size:clamp(1.1rem,4.2vw,1.35rem); min-height:1.4em; }
+  .pie-spoken { font-family:var(--font-display); font-weight:700; font-size:clamp(1.1rem,4.2vw,1.35rem); line-height:1.3;
+     min-height:2.6em; text-align:center; display:grid; place-content:center; }
   .pie-pad { display:grid; grid-template-columns:repeat(4,auto); gap:9px; justify-content:center; }
   .pie-pad button {
     font-family:var(--font-display); font-weight:800; font-size:1.3rem; font-variant-numeric:tabular-nums;
@@ -416,7 +427,7 @@
   .st-keys button:hover { transform:translateY(-2px); }
   .st-keys button:disabled, .st-field:disabled { opacity:.5; cursor:default; transform:none; }
   .feedback.fb-try { color:var(--ink); max-width:520px; }
-  .pie-fb { text-align:center; }
+  .pie-fb { text-align:center; min-height:2.6em; }
   .pie-fb .pie-day { display:block; font-size:1rem; color:var(--muted); margin-top:4px; }
   .pie-flyer { position:fixed; transform-origin:50% 50%; line-height:0;
      transition:transform .6s cubic-bezier(.4,0,.2,1); will-change:transform; }
@@ -1892,8 +1903,8 @@
       var c = cfg.get(), a = ZRTime.angles(c.h, c.m);
       var dh = angDist(p.deg, a.hour), dm = angDist(p.deg, a.minute);
       if(dh < 35 && dm < 35 && angDist(a.hour, a.minute) < 30) return p.r < 54 ? "hour" : "min";
-      if(Math.min(dh, dm) >= 35) return null;
-      return dh < dm ? "hour" : "min";
+      if(Math.min(dh, dm) < 35) return dh < dm ? "hour" : "min";
+      return p.r < 58 ? "hour" : "min";                    // irgendwo aufs Zifferblatt: innen Stunde, aussen Minuten
     }
     svg.addEventListener("pointerdown", function(e){
       if(cfg.disabled() || drag || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -1960,7 +1971,7 @@
         if(e.key === "Enter" || e.key === " " || e.key === "Spacebar"){ e.preventDefault(); pieSector(k); }
       });
     });
-    var clk = clockBuild($("pie-clock"), { size:170, dayIcon:true });
+    var clk = clockBuild($("pie-clock"), { size:220, dayIcon:true });
     clk.svg.setAttribute("aria-label", "Uhr – Zeiger lassen sich ziehen");
     PIEV = { pie:pie, hour:$("pie-hour"), cake:$("pie-cake"), stage:$("pie-stage") };
     PIEV.clock = clockDraggable(clk, {
@@ -2006,7 +2017,7 @@
     PIEV.pie.set(m);
     PIEV.clock.sync();
     $("pie-digital").innerHTML = timeDigitalHTML(h, m);
-    $("pie-spoken").innerHTML = timeSpokenHTML(h, m);
+    $("pie-spoken").innerHTML = "<span>" + timeSpokenHTML(h, m) + "</span>";   // ein Grid-Kind: Leerzeichen bleiben
     var hh = pieHourText(h);
     $("pie-sum").innerHTML = '<span class="c-hour">' + hh + (hh === "1" ? " Stunde" : " Stunden") + '</span> und ' +
       '<span class="c-min">' + m + (m === 1 ? " Minute" : " Minuten") + '</span>';
