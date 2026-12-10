@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Zahlenraum verstehen: Zahlen sehen statt zaehlen — mit Zwanzigerfeld, Zahlenhaus (Buendeln) und Zahlenstrahl.">
-<title>Zahlenraum — sehen statt zaehlen</title>
+<meta name="description" content="Zahlen und Uhrzeit verstehen: sehen statt zaehlen — mit Zwanzigerfeld, Zahlenhaus (Buendeln), Zahlenstrahl und Minuten-Kuchen.">
+<title>Zahlenraum — Zahlen und Uhrzeit sehen statt zaehlen</title>
 </head>
 <body>
 <style>
   /* ==========================================================================
-     Zahlenraum — didaktische Lern-App (Zahlenraum bis 20)
+     Zahlenraum — didaktische Lern-App (Zahlenraum bis 20, Uhrzeit)
      Leitinstrument: Zwanzigerfeld mit farbiger Fünferstruktur (rot = erste 5,
      blau = zweite 5) — wie der Rechenrahmen. Ziel: rechnen statt zählen.
      ========================================================================== */
@@ -29,6 +29,8 @@
     --amber: #E6A32E;   /* Teil B / Ergänzung          */
     --wood:  #C8794A;   /* das Zahlenhaus (Material)   */
     --wood-dark: #A75E33;
+    --hour:   #C2417E;  /* Uhrzeit: Stunden (Stundenzeiger) */
+    --minute: #107A89;  /* Uhrzeit: Minuten (Minutenzeiger); 5.04:1 auf Weiss */
 
     --shadow: 0 1px 2px rgba(42,40,51,.06), 0 6px 20px rgba(42,40,51,.08);
     --radius: 18px;
@@ -44,6 +46,7 @@
       --muted:#A79FB0; --line:#37323F; --line-strong:#453F52;
       --red:#F26A52; --blue:#5D99DD; --green:#57B685; --amber:#F0B84E;
       --wood:#CD824F; --wood-dark:#B0673A;
+      --hour:#E0699E; --minute:#3CB4C4;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4);
     }
   }
@@ -52,6 +55,7 @@
     --muted:#6F6878; --line:#E7E0D3; --line-strong:#D8CFBD;
     --red:#E24B33; --blue:#2F6DB0; --green:#3E9E6A; --amber:#E6A32E;
     --wood:#C8794A; --wood-dark:#A75E33;
+    --hour:#C2417E; --minute:#107A89;
     --shadow: 0 1px 2px rgba(42,40,51,.06), 0 6px 20px rgba(42,40,51,.08);
   }
   :root[data-theme="dark"] {
@@ -59,6 +63,7 @@
     --muted:#A79FB0; --line:#37323F; --line-strong:#453F52;
     --red:#F26A52; --blue:#5D99DD; --green:#57B685; --amber:#F0B84E;
     --wood:#CD824F; --wood-dark:#B0673A;
+    --hour:#E0699E; --minute:#3CB4C4;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4);
   }
 
@@ -79,16 +84,17 @@
     line-height:1.02;
   }
   .brand h1 .dot { color:var(--red); }
-  .brand h1 .dot2 { color:var(--blue); }
   .brand p { margin:.35em 0 0; color:var(--muted); font-size:.95rem; max-width:44ch; }
 
-  .controls { display:flex; align-items:center; gap:8px; }
+  .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .seg { display:inline-flex; background:var(--sunk); border:1px solid var(--line); border-radius:999px; padding:3px; }
   .seg button {
     border:0; background:transparent; color:var(--muted); cursor:pointer;
     font:inherit; font-weight:700; font-size:.9rem; padding:6px 13px; border-radius:999px;
   }
   .seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); box-shadow:var(--shadow); }
+  .c-hour { color:var(--hour); font-weight:700; }
+  .c-min  { color:var(--minute); font-weight:700; }
   .iconbtn {
     width:40px; height:40px; border-radius:50%; border:1px solid var(--line);
     background:var(--card); color:var(--ink); cursor:pointer; font-size:1.15rem;
@@ -110,6 +116,22 @@
     content:""; position:absolute; left:14px; right:14px; top:6px; height:3px;
     border-radius:3px; background:linear-gradient(90deg,var(--red) 0 50%, var(--blue) 50% 100%);
   }
+
+  nav#tabs-time button[aria-selected="true"]::after {
+    background:linear-gradient(90deg,var(--hour) 0 50%, var(--minute) 50% 100%);
+  }
+  /* Handy: Reiter bleiben EINE Zeile (sonst sitzt der letzte Reiter am Panel und wirkt gewählt).
+     Kleinere Polster/Schrift; falls es doch nicht reicht, waagrecht wischen statt umbrechen.
+     padding-bottom + negativer Rand: der aktive Reiter (top:1px) wird vom Überlauf nicht abgeschnitten. */
+  @media (max-width:480px){
+    nav.tabs { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; gap:4px; scrollbar-width:none;
+      padding-bottom:1px; margin-bottom:-1px; }
+    nav.tabs::-webkit-scrollbar { display:none; }
+    nav.tabs button { flex:0 0 auto; padding:8px 8px; font-size:.84rem; gap:4px; white-space:nowrap; }
+    nav.tabs button .emo { font-size:.9rem; }
+    nav.tabs button[aria-selected="true"]::after { left:8px; right:8px; }
+  }
+  @media (max-width:420px){ nav.tabs button .emo { display:none; } }   /* 360–420 px: Wörter reichen */
 
   .stage {
     background:var(--card); border:1px solid var(--line-strong); border-radius:0 var(--radius) var(--radius) var(--radius);
@@ -180,18 +202,6 @@
 
   .score { display:flex; gap:16px; justify-content:center; color:var(--muted); font-weight:700; font-size:.9rem; }
   .score b { color:var(--ink); font-variant-numeric:tabular-nums; }
-
-  /* ---------- Entdecken ---------- */
-  .stepper { display:flex; align-items:center; gap:12px; }
-  .stepper button { width:56px; height:56px; border-radius:50%; border:1px solid var(--line-strong);
-    background:var(--card); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; box-shadow:var(--shadow); line-height:1;}
-  .quickjump { display:flex; gap:8px; }
-  .quickjump button { font:inherit; font-weight:700; padding:7px 14px; border-radius:999px; border:1px solid var(--line-strong); background:var(--sunk); color:var(--ink); cursor:pointer; }
-  .stepper button:disabled, .quickjump button:disabled { opacity:.28; cursor:default; box-shadow:none; }
-  .decomp { display:flex; flex-direction:column; gap:6px; align-items:center; }
-  .decomp .row { font-family:var(--font-display); font-size:1.15rem; font-weight:700; font-variant-numeric:tabular-nums; }
-  .decomp .row .r { color:var(--red); } .decomp .row .b { color:var(--blue); } .decomp .row .z { color:var(--wood); }
-  .decomp .lbl { color:var(--muted); font-weight:600; font-size:.85rem; font-family:var(--font-body); }
 
   /* ---------- Zahlenhaus (Bündeln & Stellenwert) ---------- */
   .pv-readout { color:var(--muted); font-weight:700; font-size:1rem; font-variant-numeric:tabular-nums; }
@@ -277,6 +287,7 @@
 
   /* ---------- Zahlenhaus: Spiele ---------- */
   .hs-modeseg { margin:0 auto 4px; }
+  #rd-levels, #st-levels { width:100%; }              /* sonst schrumpft die Kachelwahl in .center auf Inhalt → Überlauf am Handy */
   .hs-tiles { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
     width:100%; max-width:640px; margin:14px auto 0; }
   .hs-tile { text-align:left; cursor:pointer; border:1px solid var(--line-strong); background:var(--card);
@@ -286,6 +297,18 @@
   .hs-tile .tt { font-family:var(--font-display); font-weight:800; font-size:1.12rem; display:flex; align-items:center; gap:8px; }
   .hs-tile .stars { color:var(--amber); font-size:.85rem; letter-spacing:1px; }
   .hs-tile .td { color:var(--muted); font-size:.85rem; line-height:1.35; }
+  /* Startauswahl: Zahlen oder Uhrzeit */
+  .stage.is-start { border-radius:var(--radius); margin-top:22px; }
+  .start-q { text-align:center; margin:6px 0 22px; }
+  .start-tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:18px; max-width:620px; margin:0 auto; }
+  .start-tile { cursor:pointer; border:1px solid var(--line-strong); background:var(--card); color:var(--ink); border-radius:20px;
+     padding:28px 20px 24px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center;
+     font:inherit; box-shadow:var(--shadow); transition:transform .15s; }
+  .start-tile:hover { transform:translateY(-3px); }
+  .start-tile .st-emo { font-size:3.2rem; line-height:1; }
+  .start-tile .tt { font-family:var(--font-display); font-weight:800; font-size:1.6rem; }
+  .start-tile .td { color:var(--muted); font-size:.92rem; line-height:1.35; }
+  .brand h1 a { color:inherit; text-decoration:none; }
   .hs-gamebar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center; width:100%; }
   .hs-mission { font-family:var(--font-display); font-weight:800; font-size:1.08rem; }
   .hs-progress { color:var(--muted); font-weight:700; font-size:.95rem; font-variant-numeric:tabular-nums; }
@@ -312,7 +335,137 @@
   .marker.target .pin { background:transparent; border:3px dashed var(--wood); }
   .marker .cap { transform:none; margin-top:8px; font-family:var(--font-display); font-weight:800; color:var(--wood); }
 
-  @media (max-width:520px){ .brand p{display:none;} }
+  /* ---------- Uhrzeit: Analoguhr & Minuten-Kuchen ---------- */
+  .clk-wrap { position:relative; display:inline-flex; flex-direction:column; align-items:center; line-height:0; }
+  .clk-wrap svg { display:block; }
+  .clk-face { fill:var(--card); stroke:var(--line-strong); stroke-width:3; }
+  .clk-tick { stroke:var(--muted); stroke-width:1; stroke-linecap:round; }
+  .clk-tick.five { stroke:var(--ink); stroke-width:2; }
+  .clk-tick.quarter { stroke:var(--ink); stroke-width:3.5; }
+  .clk-num { fill:var(--hour); font-family:var(--font-display); font-weight:800; font-size:17px;
+     text-anchor:middle; dominant-baseline:central; }
+  .clk-hour { stroke:var(--hour); stroke-width:7; stroke-linecap:round; }
+  .clk-min  { stroke:var(--minute); stroke-width:4; stroke-linecap:round; }
+  .clk-pin  { fill:var(--ink); }
+  /* Tageszeit unter der Uhr (nur 24 h): 3:20 und 15:20 sehen am Zifferblatt gleich aus */
+  .clk-daycap { display:block; margin-top:6px; color:var(--muted); font-size:.9rem; font-weight:700;
+     line-height:1.25; white-space:nowrap; text-align:center; }
+  .clk-daycap[hidden] { display:none; }
+  .rd-opts .clk-daycap { font-size:.78rem; margin-top:3px; }
+  /* Kuchen: leere Stücke nur gestrichelt umrissen, volle Stücke in Minutenfarbe mit feiner Schnittkante */
+  .pie-svg .sec { cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
+  .pie-svg .sec:focus { outline:none; }
+  .pie-svg .sec .bg { fill:var(--card); fill-opacity:.55; stroke:var(--muted); stroke-opacity:.55; stroke-width:1.2; stroke-dasharray:4 4; }
+  .pie-svg .sec .fill { fill:var(--minute); stroke:var(--card); stroke-width:1.2; stroke-linejoin:round; }
+  .pie-svg .sec:focus-visible .bg { stroke:var(--minute); stroke-opacity:1; stroke-width:2.5; stroke-dasharray:none; }
+  .pie-svg .pie-q { stroke:var(--ink); stroke-opacity:.55; stroke-width:1.8; stroke-linecap:round; pointer-events:none; }
+  .pie-svg .pie-rim { fill:none; stroke:var(--muted); stroke-opacity:.7; stroke-width:1.5; stroke-dasharray:5 4; pointer-events:none; }
+
+  /* ---------- Reiter Minuten-Kuchen ---------- */
+  /* vier synchrone Darstellungen als beschriftete Karten; Stunde + Kuchen bilden zusammen EINE Karte */
+  /* feste Spaltenbreiten + Mindesthöhen: die vier Karten bleiben gleich gross, egal welche Uhrzeit (auch 24 h) */
+  .pie-stage { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:14px; align-items:stretch; width:min(100%,720px); }
+  .pie-card { position:relative; border:1px solid var(--line-strong); border-radius:16px; background:var(--card);
+     padding:26px 16px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-width:0; }
+  .pie-label { position:absolute; top:-.75em; left:14px; padding:1px 9px; border-radius:999px; background:var(--sunk);
+     border:1px solid var(--line-strong); color:var(--muted); font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  .pie-model { grid-row:span 1; background:var(--sunk); padding:30px clamp(14px,3vw,26px) 16px; }
+  .pie-pair { display:flex; gap:clamp(6px,2vw,14px); align-items:center; justify-content:center; width:100%; min-width:0; }
+  .pie-pair > .pie-col:last-child { flex:1 1 0; min-width:0; max-width:220px; }   /* Kuchen schrumpft mit der Karte */
+  .pie-and { color:var(--muted); font-weight:700; font-family:var(--font-display); font-size:1.05rem; padding-bottom:1.4em; }
+  .pie-col { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  /* − Stunde + wie im Zahlenhaus, eng an der Zahl; feste Breite für zwei Ziffern, damit nichts springt */
+  .pie-hhead { display:flex; align-items:center; justify-content:center; gap:0;
+     font-size:clamp(3.4rem,8vw,5rem); width:calc(1.5em + 56px); }
+  .pie-hhead .pie-hour { min-width:0; padding:0 .12em; font-size:1em; letter-spacing:0; }
+  .pie-hhead .pv-step { opacity:.6; }
+  .pie-sum { font-family:var(--font-display); font-weight:700; font-size:1.05rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #pie-clock svg { width:min(220px,64vw); height:auto; }
+  @media (max-width:640px){
+    .pie-stage { grid-template-columns:minmax(0,1fr); }
+    #pie-stage .pie-model { padding-left:10px; padding-right:10px; }
+    #pie-stage .pie-hhead { font-size:3.4rem; width:calc(1.55em + 52px); }
+    #pie-stage .pie-and { font-size:.95rem; }
+  }
+  .pie-hour { font-family:var(--font-display); font-weight:800; font-size:clamp(4rem,17vw,6.5rem); line-height:1;
+     min-width:1.3em; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+  .pie-hour.pop { animation:hourpop .45s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes hourpop { 0%{transform:scale(1);} 45%{transform:scale(1.4);} 100%{transform:scale(1);} }
+  .pie-cap { font-size:.85rem; letter-spacing:.02em; font-weight:700; }
+  .pie-cake { width:100%; max-width:220px; line-height:0;
+     transition:transform .35s cubic-bezier(.3,1.4,.5,1), filter .35s ease; }
+  .pie-cake .pie-svg { display:block; width:100%; }
+  .pie-cake.lift { transform:translateY(-10px) scale(1.07); filter:drop-shadow(0 0 10px var(--minute)) brightness(1.08); }
+  .pie-stage.locked .pie-svg .sec { cursor:default; }
+  .pie-digital { font-family:var(--font-display); font-weight:800; font-size:clamp(1.6rem,6vw,2.1rem); font-variant-numeric:tabular-nums; }
+  .pie-spoken { font-family:var(--font-display); font-weight:700; font-size:clamp(1.1rem,4.2vw,1.35rem); line-height:1.3;
+     min-height:2.6em; text-align:center; display:grid; place-content:center; }
+  .pie-pad { display:grid; grid-template-columns:repeat(4,auto); gap:9px; justify-content:center; }
+  .pie-pad button {
+    font-family:var(--font-display); font-weight:800; font-size:1.3rem; font-variant-numeric:tabular-nums;
+    min-width:62px; min-height:56px; padding:0 8px; border-radius:14px;
+    border:1px solid var(--line-strong); background:var(--card); color:var(--minute);
+    cursor:pointer; box-shadow:var(--shadow); transition:transform .08s, opacity .2s;
+  }
+  .pie-pad button:hover { transform:translateY(-2px); }
+  .pie-pad button[aria-disabled="true"] { opacity:.45; cursor:default; transform:none; }
+  /* Uhr lesen */
+  .rd-game, .rd-end { display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+  .rd-small { padding:8px 16px; font-size:.9rem; }
+  .rd-prompt { font-family:var(--font-display); font-weight:800; font-size:clamp(1.5rem,6vw,2.1rem); line-height:1.25; min-height:64px;
+    display:flex; align-items:center; justify-content:center; text-align:center; max-width:100%; }
+  .rd-opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:100%; max-width:440px; }
+  .rd-opts .opt { font-size:1.05rem; line-height:1.25; min-height:64px; padding:8px; display:flex; align-items:center; justify-content:center; }
+  .rd-opts .opt.rd-analog { padding:6px; }
+  .rd-opts .opt .clk-wrap { pointer-events:none; }
+  .rd-opts .opt.right .c-hour, .rd-opts .opt.right .c-min,
+  .rd-opts .opt.wrong .c-hour, .rd-opts .opt.wrong .c-min { color:inherit; }
+  .rd-endbtns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  /* Uhr stellen */
+  .st-analog { line-height:0; }
+  .st-analog svg { width:min(260px,74vw); height:auto; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .clk-hand { cursor:grab; outline:none; }
+  .clk-hand.grab { cursor:grabbing; }
+  .clk-hit { stroke:var(--hour); stroke-opacity:0; stroke-linecap:round; pointer-events:stroke; transition:stroke-opacity .15s; }
+  .clk-hand.min .clk-hit { stroke:var(--minute); }
+  .clk-hand:focus-visible { outline:none; }               /* Fokus = Halo in Zeigerfarbe */
+  .clk-hand:focus-visible .clk-hit, .clk-hand.grab .clk-hit { stroke-opacity:.3; }
+  .clk-hand.st-off .clk-hit { stroke-opacity:.35; animation:stpulse 1s ease 2; }
+  @keyframes stpulse { 50% { stroke-opacity:.08; } }
+  .clk-ghost { stroke-linecap:round; opacity:.32; stroke-dasharray:6 6; pointer-events:none; }
+  .clk-ghost.hour { stroke:var(--hour); stroke-width:7; }
+  .clk-ghost.min  { stroke:var(--minute); stroke-width:4; }
+  .st-analog .clk-pin { pointer-events:none; }
+  .st-digital { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .st-fields { display:flex; align-items:center; gap:6px; font-family:var(--font-display); font-weight:800; }
+  .st-field { font:inherit; font-size:clamp(2.4rem,11vw,3.2rem); font-variant-numeric:tabular-nums; line-height:1;
+    min-width:2.1em; min-height:1.5em; padding:4px 6px; border-radius:14px; cursor:pointer;
+    border:2px dashed var(--line-strong); background:var(--card); }
+  .st-field.hour { color:var(--hour); }
+  .st-field.min  { color:var(--minute); }
+  .st-field .ph { color:var(--muted); opacity:.6; }
+  .st-field[aria-pressed="true"].hour { border:3px solid var(--hour); }
+  .st-field[aria-pressed="true"].min  { border:3px solid var(--minute); }
+  .st-field.st-off.hour { box-shadow:0 0 0 5px color-mix(in srgb, var(--hour) 35%, transparent); animation:shake .35s; }
+  .st-field.st-off.min  { box-shadow:0 0 0 5px color-mix(in srgb, var(--minute) 35%, transparent); animation:shake .35s; }
+  .st-colon { font-size:clamp(2.2rem,10vw,3rem); }
+  .st-uhr { font-size:1.3rem; margin-left:4px; }
+  .st-keys { display:grid; grid-template-columns:repeat(3,64px); gap:9px; justify-content:center; }
+  .st-keys button { font-family:var(--font-display); font-weight:800; font-size:1.4rem; min-height:56px; border-radius:14px;
+    border:1px solid var(--line-strong); background:var(--card); color:var(--ink); cursor:pointer; box-shadow:var(--shadow); transition:transform .08s; }
+  .st-keys button:hover { transform:translateY(-2px); }
+  .st-keys button:disabled, .st-field:disabled { opacity:.5; cursor:default; transform:none; }
+  .feedback.fb-try { color:var(--ink); max-width:520px; }
+  .pie-fb { text-align:center; min-height:2.6em; }
+  .pie-fb .pie-day { display:block; font-size:1rem; color:var(--muted); margin-top:4px; }
+  .pie-flyer { position:fixed; transform-origin:50% 50%; line-height:0;
+     transition:transform .6s cubic-bezier(.4,0,.2,1); will-change:transform; }
+  .pie-flyer .pie-svg { width:100%; display:block; }
+  .pie-flycover { position:absolute; inset:5%; border-radius:50%; background:var(--hour); opacity:0;
+     transition:opacity .3s ease .18s; }
+  @media (max-width:360px){ .pie-pad { grid-template-columns:repeat(2,auto); } }
+
+  @media (max-width:520px){ .brand p{display:none;} .controls{gap:6px;} .seg button{padding:6px 9px; font-size:.85rem;} .iconbtn{width:36px; height:36px;} }
   @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition:none !important; } }
   :focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:6px; }
 
@@ -324,45 +477,183 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Zahlen<span class="dot">raum</span> <span class="dot2">20</span></h1>
-      <p>Zahlen sehen statt zählen — mit dem Zwanzigerfeld, dem Zahlenhaus und dem Zahlenstrahl.</p>
+      <h1><a href="#" id="home" title="Zur Auswahl">Zahlen<span class="dot">raum</span></a></h1>
+      <p>Zahlen und Uhrzeit sehen statt zählen.</p>
     </div>
     <div class="controls">
-      <div class="seg" role="group" aria-label="Zahlenraum wählen">
+      <div class="seg" role="group" aria-label="Kapitel wählen">
+        <button id="chap-num" aria-pressed="false">🔢 Zahlen</button>
+        <button id="chap-time" aria-pressed="false">🕐 Uhrzeit</button>
+      </div>
+      <div class="seg" id="range-seg" role="group" aria-label="Zahlenraum wählen" hidden>
         <button id="r10" aria-pressed="false">bis&nbsp;10</button>
         <button id="r20" aria-pressed="true">bis&nbsp;20</button>
       </div>
-      <button class="iconbtn" id="sound" aria-pressed="true" title="Vorlesen an/aus" aria-label="Vorlesen an oder aus">🔊</button>
+      <div class="seg" id="clock-seg" role="group" aria-label="Zifferblatt wählen" hidden>
+        <button id="clock-12" aria-pressed="true">12&nbsp;h</button>
+        <button id="clock-24" aria-pressed="false">24&nbsp;h</button>
+      </div>
+      <button class="iconbtn" id="sound" aria-pressed="false" title="Vorlesen an/aus" aria-label="Vorlesen an oder aus">🔇</button>
       <button class="iconbtn" id="theme" title="Hell/Dunkel" aria-label="Hell oder dunkel umschalten">◐</button>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Übungen">
-    <button role="tab" id="tab-explore"  aria-selected="true"  aria-controls="p-explore"><span class="emo">🔎</span> Entdecken</button>
-    <button role="tab" id="tab-flash"    aria-selected="false" aria-controls="p-flash"><span class="emo">⚡</span> Blitzblick</button>
+  <nav class="tabs" id="tabs-num" role="tablist" aria-label="Übungen Zahlen" hidden>
     <button role="tab" id="tab-house"    aria-selected="false" aria-controls="p-house"><span class="emo">🏠</span> Zahlenhaus</button>
+    <button role="tab" id="tab-flash"    aria-selected="false" aria-controls="p-flash"><span class="emo">⚡</span> Blitzblick</button>
     <button role="tab" id="tab-line"     aria-selected="false" aria-controls="p-line"><span class="emo">📏</span> Zahlenstrahl</button>
+  </nav>
+  <nav class="tabs" id="tabs-time" role="tablist" aria-label="Übungen Uhrzeit" hidden>
+    <button role="tab" id="tab-pie"       aria-selected="false" aria-controls="p-pie"><span class="emo">🥧</span> Minuten-Kuchen</button>
+    <button role="tab" id="tab-read"      aria-selected="false" aria-controls="p-read"><span class="emo">👀</span> Uhr lesen</button>
+    <button role="tab" id="tab-set"       aria-selected="false" aria-controls="p-set"><span class="emo">✋</span> Uhr stellen</button>
   </nav>
 
   <div class="stage">
 
-    <!-- ENTDECKEN -->
-    <section class="panel active" id="p-explore" role="tabpanel" aria-labelledby="tab-explore">
-      <p class="hint"><b>Entdecken.</b> Stell eine Zahl ein und sieh, wie sie gebaut ist: Zehner, Einer und die Kraft der Fünf.</p>
+    <!-- START: Kapitel wählen -->
+    <section class="panel active" id="p-start" aria-label="Was möchtest du üben?">
+      <p class="q start-q">Was möchtest du üben?</p>
+      <div class="start-tiles">
+        <button class="start-tile" data-chapter="num">
+          <span class="st-emo" aria-hidden="true">🔢</span>
+          <span class="tt">Zahlen</span>
+          <span class="td">Einer, Zehner, Hunderter — bündeln statt zählen.</span>
+        </button>
+        <button class="start-tile" data-chapter="time">
+          <span class="st-emo" aria-hidden="true">🕐</span>
+          <span class="tt">Uhrzeit</span>
+          <span class="td"><span class="c-hour">Stunden</span> und <span class="c-min">Minuten</span> — die Uhr lesen und stellen.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MINUTEN-KUCHEN -->
+    <section class="panel" id="p-pie" role="tabpanel" aria-labelledby="tab-pie" hidden>
+      <p class="hint"><span><b>Minuten-Kuchen.</b> Eine Stunde hat 60 Minuten — 12 Stücke zu je 5 Minuten. Ist der Kuchen voll, wird er zu einer Stunde.</span></p>
       <div class="center">
-        <div class="bignum" id="ex-num">7</div>
-        <div id="ex-frame"></div>
-        <div class="stepper">
-          <button id="ex-minus" data-step="-1" aria-label="eins weniger">−1</button>
-          <div class="quickjump">
-            <button data-step="-5">−5</button>
-            <button data-step="-10">−10</button>
-            <button data-step="10">+10</button>
-            <button data-step="5">+5</button>
+        <div class="pie-stage" id="pie-stage">
+          <!-- Kuchen-Modell: Stundenzahl und Minuten-Kuchen sind EINE Darstellung -->
+          <div class="pie-card pie-model">
+            <div class="pie-label">Kuchen</div>
+            <div class="pie-pair">
+              <div class="pie-col">
+                <div class="pie-hhead">
+                  <button class="pv-step" type="button" data-hd="-1" aria-label="eine Stunde weniger">−</button>
+                  <div class="pie-hour c-hour" id="pie-hour">3</div>
+                  <button class="pv-step" type="button" data-hd="1" aria-label="eine Stunde mehr">+</button>
+                </div>
+                <div class="pie-cap c-hour">Stunden</div>
+              </div>
+              <div class="pie-and" aria-hidden="true">und</div>
+              <div class="pie-col">
+                <div class="pie-cake" id="pie-cake"></div>
+                <div class="pie-cap c-min">Minuten</div>
+              </div>
+            </div>
+            <div class="pie-sum" id="pie-sum"></div>
           </div>
-          <button id="ex-plus" data-step="1" aria-label="eins mehr">+1</button>
+          <div class="pie-card pie-clockcard">
+            <div class="pie-label">Uhr</div>
+            <div id="pie-clock"></div>
+          </div>
+          <div class="pie-card">
+            <div class="pie-label">Gesprochen</div>
+            <div class="pie-spoken" id="pie-spoken"></div>
+          </div>
+          <div class="pie-card">
+            <div class="pie-label">Digital</div>
+            <div class="pie-digital" id="pie-digital"></div>
+          </div>
         </div>
-        <div class="decomp" id="ex-decomp"></div>
+        <div class="pie-pad" id="pie-pad">
+          <button data-d="-15" aria-label="15 Minuten weniger">−15</button>
+          <button data-d="-5"  aria-label="5 Minuten weniger">−5</button>
+          <button data-d="5"   aria-label="5 Minuten mehr">+5</button>
+          <button data-d="15"  aria-label="15 Minuten mehr">+15</button>
+        </div>
+        <div class="feedback pie-fb" id="pie-fb" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- UHR LESEN -->
+    <section class="panel" id="p-read" role="tabpanel" aria-labelledby="tab-read" hidden>
+      <p class="hint"><b>Uhr lesen.</b> Eine Uhrzeit erscheint auf eine Art — finde dieselbe Uhrzeit in einer anderen Darstellung. Schau auf die Zeiger und ihre Stellung, zähle nicht Strich für Strich.</p>
+      <div class="center">
+        <div id="rd-levels">
+          <div class="hs-tiles">
+            <button class="hs-tile" data-level="1"><span class="tt">Volle &amp; halbe Stunde</span><span class="stars" role="img" aria-label="1 von 3 Sternen">⭐</span><span class="td">Minutenzeiger oben oder unten.</span></button>
+            <button class="hs-tile" data-level="2"><span class="tt">Viertel &amp; 5 Minuten</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Die Zahlen der Uhr als Fünferschritte.</span></button>
+            <button class="hs-tile" data-level="3"><span class="tt">Jede Minute</span><span class="stars" role="img" aria-label="3 von 3 Sternen">⭐⭐⭐</span><span class="td">Auch zwischen den Zahlen.</span></button>
+          </div>
+        </div>
+        <div id="rd-game" class="rd-game" hidden>
+          <div class="hs-gamebar">
+            <span class="hs-progress" id="rd-progress" aria-live="polite"></span>
+            <button class="btn ghost rd-small" id="rd-levelbtn">Level wählen</button>
+          </div>
+          <div class="rd-prompt" id="rd-prompt"></div>
+          <button class="btn ghost rd-small" id="rd-speak" aria-label="Nochmal hören" hidden><span aria-hidden="true">🔊</span> Nochmal hören</button>
+          <div class="q" id="rd-q"></div>
+          <div class="rd-opts" id="rd-opts"></div>
+          <div class="feedback rd-fb" id="rd-fb" aria-live="polite"></div>
+          <button class="btn wood" id="rd-next" hidden>Weiter →</button>
+        </div>
+        <div id="rd-end" class="rd-end" hidden>
+          <div class="q" id="rd-endtext"></div>
+          <div class="rd-endbtns">
+            <button class="btn wood" id="rd-again">Nochmal</button>
+            <button class="btn ghost" id="rd-nextlevel">Nächstes Level</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UHR STELLEN -->
+    <section class="panel" id="p-set" role="tabpanel" aria-labelledby="tab-set" hidden>
+      <p class="hint"><b>Uhr stellen.</b> Du hörst oder siehst eine Uhrzeit — stell sie mit den Zeigern ein oder schreib sie auf. Erst die Stunde, dann die Minuten; zähle nicht Strich für Strich.</p>
+      <div class="center">
+        <div id="st-levels">
+          <div class="hs-tiles">
+            <button class="hs-tile" data-level="1"><span class="tt">Volle &amp; halbe Stunde</span><span class="stars" role="img" aria-label="1 von 3 Sternen">⭐</span><span class="td">Minutenzeiger oben oder unten.</span></button>
+            <button class="hs-tile" data-level="2"><span class="tt">Viertel &amp; 5 Minuten</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Der lange Zeiger springt in Fünferschritten.</span></button>
+            <button class="hs-tile" data-level="3"><span class="tt">Jede Minute</span><span class="stars" role="img" aria-label="3 von 3 Sternen">⭐⭐⭐</span><span class="td">Der lange Zeiger hält bei jeder Minute.</span></button>
+          </div>
+        </div>
+        <div id="st-game" class="rd-game" hidden>
+          <div class="hs-gamebar">
+            <span class="hs-progress" id="st-progress" aria-live="polite"></span>
+            <button class="btn ghost rd-small" id="st-levelbtn">Level wählen</button>
+          </div>
+          <div class="rd-prompt" id="st-prompt"></div>
+          <button class="btn ghost rd-small" id="st-speak" aria-label="Nochmal hören" hidden><span aria-hidden="true">🔊</span> Nochmal hören</button>
+          <div class="q" id="st-q"></div>
+          <div class="st-analog" id="st-analog" hidden></div>
+          <div class="st-digital" id="st-digital" hidden>
+            <div class="st-fields">
+              <button type="button" class="st-field hour" id="st-hh" data-f="h"></button>
+              <span class="st-colon" aria-hidden="true">:</span>
+              <button type="button" class="st-field min" id="st-mm" data-f="m"></button>
+              <span class="st-uhr">Uhr</span>
+            </div>
+            <div class="st-keys" id="st-keys">
+              <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+              <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+              <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+              <button type="button" data-k="del" aria-label="Löschen">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="sw" aria-label="Feld wechseln: Stunde oder Minuten">⇄</button>
+            </div>
+          </div>
+          <div class="feedback rd-fb" id="st-fb" aria-live="polite"></div>
+          <button class="btn wood" id="st-check">Fertig ✓</button>
+          <button class="btn wood" id="st-next" hidden>Weiter →</button>
+        </div>
+        <div id="st-end" class="rd-end" hidden>
+          <div class="q" id="st-endtext"></div>
+          <div class="rd-endbtns">
+            <button class="btn wood" id="st-again">Nochmal</button>
+            <button class="btn ghost" id="st-nextlevel">Nächstes Level</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -450,21 +741,166 @@
     <p><strong>Ziel ist die Ablösung vom zählenden Rechnen.</strong> Wer zählt („7, 8, 9…") baut kein Zahlverständnis auf und bleibt langsam und fehleranfällig. Rechnen gelingt, wenn Kinder Zahlen als <em>strukturierte Mengen</em> und als <em>Teil-Ganzes</em> begreifen.</p>
     <p><strong>Fünferstruktur (rot/blau):</strong> Die Farben zeigen die „Kraft der Fünf" — 7 ist <em>fünf und zwei</em>, nicht „eins-zwei-…-sieben". So wird die Menge auf einen Blick erfassbar (Subitizing).</p>
     <p><strong>Blitzblick</strong> zeigt die Menge zu kurz zum Zählen — das erzwingt strukturelles Sehen. <strong>Das Zahlenhaus</strong> macht das <em>Bündelungs- und Stellenwertprinzip</em> begreifbar: zehn Einer werden zu einem Zehner, zehn Zehner zu einem Hunderter — beim Minus wird umgekehrt entbündelt (die Grundlage des schriftlichen Übertrags). So verstehen Kinder, wie unser Zahlensystem aufgebaut ist, und denken in Bündeln statt in einzelnen Einern. <strong>Der Zahlenstrahl</strong> baut die räumliche Grössenvorstellung (mentaler Zahlenstrahl).</p>
+    <p><strong>Uhrzeit:</strong> Der <em>Minuten-Kuchen</em> zeigt, dass die Uhr ein Bündelungssystem ist — wie das Zahlenhaus, nur mit <strong>60</strong> statt 10: sind 60 Minuten voll, wird daraus eine Stunde. Eine feste Farbe verbindet Zeiger, Ziffer und Wort: <span class="c-hour">Stunden</span> und <span class="c-min">Minuten</span> sehen überall gleich aus. Viertel und halb dienen als Anker, damit Kinder die Minuten nicht einzeln abzählen. Gestartet wird mit 12 h, danach folgt 24 h. Frage: „Woran hast du <em>gesehen</em>, dass es halb ist?"</p>
     <p><strong>Tipp:</strong> Fragen Sie „Woran hast du das <em>gesehen</em>?" statt „Ist das richtig?". Beginnen Sie mit „bis 10", wechseln Sie zu „bis 20", wenn die Zerlegungen der 10 sicher sitzen.</p>
   </details>
 
   <p class="colophon">Quellcode frei verfügbar auf <a href="https://github.com/sbruggmann/zahlenraum" target="_blank" rel="noopener">GitHub</a>.</p>
 </div>
 
+<script id="zr-time-core">
+/* ZRTime — reine Zeit-Logik (kein DOM). Intern: h 0–23, m 0–59; mode 12 oder 24. */
+(function(){
+  var HOUR_WORDS = ['zwölf','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf'];
+  // 5er-Formen: Minute -> [Teile vor dem Stundenwort, Stunde ist h+1?]
+  var FORMS = {
+    5:  [[['fünf','minute'],['nach','plain']], false],
+    10: [[['zehn','minute'],['nach','plain']], false],
+    15: [[['Viertel','minute'],['nach','plain']], false],
+    20: [[['zwanzig','minute'],['nach','plain']], false],
+    25: [[['fünf','minute'],['vor','plain'],['halb','minute']], true],
+    30: [[['halb','minute']], true],
+    35: [[['fünf','minute'],['nach','plain'],['halb','minute']], true],
+    40: [[['zwanzig','minute'],['vor','plain']], true],
+    45: [[['Viertel','minute'],['vor','plain']], true],
+    50: [[['zehn','minute'],['vor','plain']], true],
+    55: [[['fünf','minute'],['vor','plain']], true]
+  };
+
+  function mod(a, n){ return ((a % n) + n) % n; }
+
+  function wordHour(h, final){
+    var i = mod(h, 12);
+    if (i === 1 && final) return 'ein';
+    return HOUR_WORDS[i];
+  }
+
+  function dayPart(h){
+    if (h <= 4)  return { word: 'in der Nacht',    icon: '🌙' };
+    if (h <= 8)  return { word: 'am Morgen',       icon: '🌅' };
+    if (h <= 11) return { word: 'am Vormittag',    icon: '☀️' };
+    if (h === 12) return { word: 'am Mittag',      icon: '☀️' };
+    if (h <= 17) return { word: 'am Nachmittag',   icon: '☀️' };
+    if (h <= 21) return { word: 'am Abend',        icon: '🌆' };
+    return { word: 'in der Nacht', icon: '🌙' };
+  }
+
+  function spokenParts(h, m, mode){
+    var parts = [];
+    function push(t, k){ parts.push({ text: t, kind: k }); }
+    if (m === 0) {
+      push(wordHour(h, true), 'hour');
+      push('Uhr', 'plain');
+    } else if (FORMS[m]) {
+      var f = FORMS[m];
+      for (var i = 0; i < f[0].length; i++) push(f[0][i][0], f[0][i][1]);
+      push(wordHour(f[1] ? h + 1 : h, false), 'hour');
+    } else if (m < 30) {
+      push(m === 1 ? 'eine Minute' : m + ' Minuten', 'minute');
+      push('nach', 'plain');
+      push(wordHour(h, false), 'hour');
+    } else {
+      var r = 60 - m;
+      push(r === 1 ? 'eine Minute' : r + ' Minuten', 'minute');
+      push('vor', 'plain');
+      push(wordHour(h + 1, false), 'hour');
+    }
+    if (mode === 24) push(dayPart(h).word, 'plain');
+    return parts;
+  }
+
+  function spoken(h, m, mode){
+    var p = spokenParts(h, m, mode), out = [];
+    for (var i = 0; i < p.length; i++) out.push(p[i].text);
+    return out.join(' ');
+  }
+
+  function digital(h, m, mode){
+    var hh = mode === 24 ? h : ((h % 12) || 12);
+    return { hh: String(hh), mm: (m < 10 ? '0' : '') + m };
+  }
+
+  function add(h, m, deltaMin){
+    var total = h * 60 + m + deltaMin;
+    var hourDelta = Math.floor((m + deltaMin) / 60);
+    var t = mod(total, 1440);
+    return { h: Math.floor(t / 60), m: t % 60, hourDelta: hourDelta };
+  }
+
+  function angles(h, m){
+    return { hour: (h % 12) * 30 + m * 0.5, minute: m * 6 };
+  }
+
+  function dragMinute(h, oldM, angleDeg, snap){
+    var nm = Math.round(mod(angleDeg, 360) / 6 / snap) * snap;
+    if (nm >= 60) nm = 0;
+    var nh = h;
+    if (oldM >= 45 && nm < 15) nh = h + 1;
+    else if (oldM < 15 && nm >= 45) nh = h - 1;
+    return { h: mod(nh, 24), m: nm };
+  }
+
+  // Stundenzeiger auf Winkel: die Stunde, die der bisherigen am nächsten liegt
+  // (über die 12 gezogen: 11 → 12, 12 → 11, 23 → 0, 0 → 23 — kein Sprung um 12 h)
+  function hourFromAngle(angleDeg, h){
+    var i = Math.round(mod(angleDeg, 360) / 30) % 12;
+    var d = mod(i - mod(h, 12) + 6, 12) - 6;
+    return mod(h + d, 24);
+  }
+
+  function same(a, b, mode){
+    if (a.m !== b.m) return false;
+    return mode === 24 ? a.h === b.h : (a.h % 12) === (b.h % 12);
+  }
+
+  function randomTime(level, mode, rnd){
+    rnd = rnd || Math.random;
+    var m = level === 1 ? (rnd() < 0.5 ? 0 : 30)
+          : level === 2 ? Math.floor(rnd() * 12) * 5
+          : Math.floor(rnd() * 60);
+    var h = mode === 24 ? Math.floor(rnd() * 24) : 1 + Math.floor(rnd() * 12);
+    return { h: h, m: m };
+  }
+
+  function distractors(t, level, mode, n, rnd){
+    var out = [], cands = [], h = t.h, m = t.m;
+    if (m === 25 || m === 30 || m === 35 || m >= 40) cands.push({ h: mod(h - 1, 24), m: m });
+    var sw = { h: Math.round(m / 5) || 12, m: (h % 12) * 5 };
+    if (level >= 2 || sw.m === 0 || sw.m === 30) cands.push(sw);
+    if (mode === 24) cands.push({ h: (h + 12) % 24, m: m });
+
+    function ok(c){
+      if (same(c, t, mode)) return false;
+      for (var i = 0; i < out.length; i++) if (same(c, out[i], mode)) return false;
+      return true;
+    }
+    for (var i = 0; i < cands.length && out.length < n; i++) if (ok(cands[i])) out.push(cands[i]);
+    var guard = 0;
+    while (out.length < n && guard++ < 1000) {
+      var c = randomTime(level, mode, rnd);
+      if (ok(c)) out.push(c);
+    }
+    return out;
+  }
+
+  window.ZRTime = {
+    wordHour: wordHour, dayPart: dayPart, spokenParts: spokenParts, spoken: spoken,
+    digital: digital, add: add, angles: angles, dragMinute: dragMinute,
+    hourFromAngle: hourFromAngle, same: same, randomTime: randomTime, distractors: distractors
+  };
+})();
+</script>
+
 <script>
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
-  var state = { max: 20, sound: true, mode: "explore" };
+  var state = { max: 20, sound: false, mode: "start", chapter: null, clock: 12 };   // Vorlesen standardmässig aus
 
   /* ---------- Sprachausgabe ---------- */
-  function speak(text){
-    if(!state.sound || !("speechSynthesis" in window)) return;
+  // force: ausdrücklicher Tipp auf „Nochmal hören" spricht auch bei ausgeschaltetem Vorlesen
+  function speak(text, force){
+    if((!state.sound && !force) || !("speechSynthesis" in window)) return;
     try{
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
@@ -505,58 +941,9 @@
   function sample(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 
   /* =========================================================
-     MODUS: ENTDECKEN
-     ========================================================= */
-  var exVal = 7;
-  function exRender(pop){
-    exVal = Math.max(0, Math.min(state.max, exVal));
-    $("ex-num").textContent = exVal;
-    buildFrame($("ex-frame"), exVal, state.max, fiveColor, pop);
-    exUpdateButtons();
-    // Zerlegungen
-    var d = $("ex-decomp"); d.innerHTML = "";
-    if(exVal === 0){ d.innerHTML = '<div class="lbl">Null — noch nichts da.</div>'; return; }
-    var tens = Math.floor(exVal/10), ones = exVal%10;
-    function line(html, lbl){
-      var w = document.createElement("div"); w.className="row"; w.innerHTML = html;
-      var l = document.createElement("div"); l.className="lbl"; l.textContent = lbl;
-      d.appendChild(w); d.appendChild(l);
-    }
-    if(exVal > 10 || (exVal===10)){
-      line('<span class="z">'+ (tens*10) +'</span> + <span>'+ ones +'</span> = '+ exVal, "Zehner und Einer");
-    }
-    // Fünferzerlegung
-    var fives = Math.floor(exVal/5), rest5 = exVal%5;
-    if(exVal >= 5){
-      var parts = [];
-      for(var i=0;i<fives;i++) parts.push('<span class="r">5</span>');
-      if(rest5>0) parts.push('<span class="b">'+rest5+'</span>');
-      line(parts.join(" + ") + " = " + exVal, "Kraft der Fünf");
-    } else {
-      line('<span class="b">'+exVal+'</span>', restVal(exVal));
-    }
-  }
-  function restVal(n){ return "So sieht die " + n + " aus."; }
-  // Button deaktivieren, wenn das Resultat unter 0 oder über den Maximalwert ginge
-  function exUpdateButtons(){
-    Array.prototype.forEach.call(document.querySelectorAll(".stepper button"), function(b){
-      var s = parseInt(b.getAttribute("data-step"), 10);
-      if(isNaN(s)) return;
-      var r = exVal + s;
-      b.disabled = (r < 0 || r > state.max);
-    });
-  }
-  function exStep(n){ exVal += n; exRender(true); speak(String(Math.max(0,Math.min(state.max,exVal)))); }
-  $("ex-plus").onclick  = function(){ exStep(1); };
-  $("ex-minus").onclick = function(){ exStep(-1); };
-  Array.prototype.forEach.call(document.querySelectorAll(".quickjump button"), function(b){
-    b.onclick = function(){ exStep(parseInt(b.getAttribute("data-step"),10)); };
-  });
-
-  /* =========================================================
      MODUS: BLITZBLICK
      ========================================================= */
-  var flAnswer = 0, flHit = 0, flStreak = 0, flDuration = 900;
+  var flTok = 0, flAnswer = 0, flHit = 0, flStreak = 0, flDuration = 900;
   function flStart(){
     $("fl-q").hidden = true; $("fl-opts").hidden = true; $("fl-fb").textContent = "";
     flAnswer = randInt(1, state.max);
@@ -565,7 +952,9 @@
     buildFrame(fr, flAnswer, state.max, fiveColor, true);
     area.appendChild(fr);
     // kurz zeigen, dann verbergen
+    var tok = flTok;
     window.setTimeout(function(){
+      if(tok !== flTok) return;
       var empty = document.createElement("div");
       buildFrame(empty, 0, state.max, fiveColor, false);
       area.innerHTML = ""; area.appendChild(empty);
@@ -596,7 +985,8 @@
       $("fl-fb").textContent = "Richtig — " + flAnswer + " auf einen Blick!"; $("fl-fb").className="feedback good";
       speak(flAnswer + ", richtig!");
       disablePad("fl-opts");
-      window.setTimeout(function(){ resetFlash(); flStart(); }, 1100);
+      var tok = flTok;
+      window.setTimeout(function(){ if(tok !== flTok) return; resetFlash(); flStart(); }, 1100);
     } else {
       btn.className = "opt wrong"; flStreak = 0; $("fl-streak").textContent = 0;
       $("fl-fb").textContent = "Schau die Fünfer an — probier nochmal."; $("fl-fb").className="feedback bad";
@@ -604,6 +994,7 @@
   }
   function disablePad(id){ Array.prototype.forEach.call($(id).querySelectorAll("button"), function(b){ b.disabled=true; }); }
   function resetFlash(){
+    flTok++;
     $("fl-q").hidden=true; $("fl-opts").hidden=true; $("fl-fb").textContent="";
     $("fl-stagearea").innerHTML = '<button class="btn wood" id="fl-start">Blitz starten ⚡</button>';
     $("fl-start").onclick = flStart;
@@ -1311,7 +1702,7 @@
   $("hs-mode-free").onclick = function(){ if(PV.busy) return; hsModeFree(); };
   $("hs-mode-play").onclick = function(){ if(PV.busy) return; hsModePlay(); };
   $("hs-back").onclick = function(){ if(PV.busy) return; hsBackToChooser(); };
-  Array.prototype.forEach.call(document.querySelectorAll(".hs-tile"), function(tile){
+  Array.prototype.forEach.call(document.querySelectorAll(".hs-tile[data-game]"), function(tile){
     tile.onclick = function(){ if(PV.busy) return; hsStartGame(tile.getAttribute("data-game")); };
   });
   $("hs-next").onclick = function(){
@@ -1381,35 +1772,869 @@
   $("ln-next").onclick = lnNew;
 
   /* =========================================================
+     UHRZEIT: Bausteine (Analoguhr, Minuten-Kuchen, farbige Texte)
+     Stunden intern 0-23; Anzeige immer ueber ZRTime.digital/spoken.
+     ========================================================= */
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(name, attrs, parent){
+    var e = document.createElementNS(SVGNS, name);
+    for(var k in attrs){ if(attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]); }
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function polar(r, deg){
+    var a = deg * Math.PI / 180;
+    return [100 + r * Math.sin(a), 100 - r * Math.cos(a)];
+  }
+  function clockBuild(container, opts){
+    opts = opts || {};
+    var size = opts.size || 180;
+    container.innerHTML = "";
+    var wrap = document.createElement("div"); wrap.className = "clk-wrap";
+    var svg = svgEl("svg", { viewBox:"0 0 200 200", width:size, height:size, role:"img", "aria-label":"Analoguhr" }, wrap);
+    svgEl("circle", { "class":"clk-face", cx:100, cy:100, r:97 }, svg);
+    for(var i=0; i<60; i++){
+      var q = (i % 15 === 0), five = (i % 5 === 0);
+      var len = q ? 12 : (five ? 8 : 4);
+      var p1 = polar(93, i*6), p2 = polar(93 - len, i*6);
+      svgEl("line", { "class":"clk-tick" + (q ? " quarter" : (five ? " five" : "")),
+        x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1] }, svg);
+    }
+    for(var n=1; n<=12; n++){
+      var pn = polar(68, n*30);
+      var t = svgEl("text", { "class":"clk-num", x:pn[0], y:pn[1] }, svg);
+      t.textContent = n;
+    }
+    var hourHand = svgEl("line", { "class":"clk-hour", x1:100, y1:100, x2:100, y2:52 }, svg);
+    var minHand  = svgEl("line", { "class":"clk-min",  x1:100, y1:100, x2:100, y2:24 }, svg);
+    svgEl("circle", { "class":"clk-pin", cx:100, cy:100, r:5 }, svg);
+    // dayIcon: im 24-h-Modus Tageszeit als Zeile unter der Uhr (Symbol + Wort), im 12-h-Modus nichts
+    var dayEl = null;
+    if(opts.dayIcon){
+      dayEl = document.createElement("span"); dayEl.className = "clk-daycap";
+      dayEl.hidden = true;
+      wrap.appendChild(dayEl);
+    }
+    container.appendChild(wrap);
+    var clk = { svg:svg, hourHand:hourHand, minHand:minHand, dayEl:dayEl };
+    clk.set = function(h, m){
+      var a = ZRTime.angles(h, m);
+      hourHand.setAttribute("transform", "rotate(" + a.hour + " 100 100)");
+      minHand.setAttribute("transform", "rotate(" + a.minute + " 100 100)");
+      if(dayEl){
+        if(state.clock === 24){
+          var dp = ZRTime.dayPart(h);
+          dayEl.innerHTML = '<span aria-hidden="true">' + dp.icon + '</span> ' + dp.word;
+          dayEl.hidden = false;
+        } else { dayEl.textContent = ""; dayEl.hidden = true; }
+      }
+    };
+    return clk;
+  }
+  function wedgePath(deg0, deg1){
+    var a = polar(90, deg0), b = polar(90, deg1);
+    return "M100 100 L" + a[0] + " " + a[1] + " A90 90 0 0 1 " + b[0] + " " + b[1] + " Z";
+  }
+  function pieBuild(container){
+    container.innerHTML = "";
+    var svg = svgEl("svg", { "class":"pie-svg", viewBox:"0 0 200 200", width:"100%", role:"img",
+      "aria-label":"Minuten-Kuchen in zwölf Stücken zu fünf Minuten" }, container);
+    svg.style.maxWidth = "220px";
+    var sectors = [], fills = [];
+    for(var k=0; k<12; k++){
+      var g = svgEl("g", { "class":"sec", "data-k":k }, svg);
+      svgEl("path", { "class":"bg", d:wedgePath(k*30, (k+1)*30) }, g);
+      fills.push(svgEl("path", { "class":"fill", d:"", visibility:"hidden" }, g));
+      sectors.push(g);
+    }
+    for(var j=0; j<4; j++){
+      var e = polar(90, j*90);
+      svgEl("line", { "class":"pie-q", x1:100, y1:100, x2:e[0], y2:e[1] }, svg);
+    }
+    svgEl("circle", { "class":"pie-rim", cx:100, cy:100, r:90 }, svg);
+    var pie = { svg:svg, sectors:sectors };
+    pie.set = function(m){
+      m = Math.max(0, Math.min(60, m));
+      for(var k=0; k<12; k++){
+        var inSec = Math.max(0, Math.min(5, m - 5*k));
+        var f = fills[k];
+        sectors[k].classList.toggle("full", inSec >= 5);
+        if(inSec <= 0){ f.setAttribute("visibility", "hidden"); }
+        else {
+          f.setAttribute("d", wedgePath(k*30, k*30 + inSec*6));
+          f.setAttribute("visibility", "visible");
+        }
+      }
+    };
+    pie.set(0);
+    return pie;
+  }
+  function timeDigitalHTML(h, m){
+    var d = ZRTime.digital(h, m, state.clock);
+    return '<span class="c-hour">' + d.hh + '</span>:<span class="c-min">' + d.mm + '</span> Uhr';
+  }
+  function timeSpokenHTML(h, m){
+    return ZRTime.spokenParts(h, m, state.clock).map(function(p){
+      var t = String(p.text).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+      if(p.kind === "hour")   return '<span class="c-hour">' + t + '</span>';
+      if(p.kind === "minute") return '<span class="c-min">' + t + '</span>';
+      return t;
+    }).join(" ");
+  }
+
+  /* ---------- Ziehbare Analoguhr (Uhr stellen + Minuten-Kuchen) ----------
+     Macht beide Zeiger einer clockBuild-Uhr ziehbar (Pointer) und per Pfeiltasten
+     bedienbar. Der Minutenzeiger nimmt beim Ziehen die Stunde über die 12 mit (ZRTime.dragMinute; nicht beim blossen Antippen),
+     der Stundenzeiger rastet auf volle Stunden ein, die Minuten bleiben.
+     cfg: get()->{h,m}, set(h,m,hand), snap()->5|1, disabled()->bool, mode()->12|24,
+          onEnter() (optional), onRelease() (optional, nach Ziehen oder Taste). */
+  function clockDraggable(clk, cfg){
+    var svg = clk.svg, pin = svg.querySelector(".clk-pin");
+    svg.setAttribute("role", "group");
+    Array.prototype.forEach.call(svg.querySelectorAll(".clk-num"), function(n){ n.setAttribute("aria-hidden", "true"); });
+    var ghost = {}, g = {}, hit = {}, drag = null, pid = null;
+    [["hour", clk.hourHand, 50, 30, "Stundenzeiger (kurz)", 1, 12],
+     ["min",  clk.minHand,  22, 24, "Minutenzeiger (lang)", 0, 59]].forEach(function(d){
+      var k = d[0];
+      ghost[k] = svgEl("line", { "class":"clk-ghost " + k, x1:100, y1:100, x2:100, y2:d[2] + 2, visibility:"hidden" }, svg);
+      g[k] = svgEl("g", { "class":"clk-hand " + k, tabindex:"0", role:"slider", "aria-label":d[4],
+                         "aria-valuemin":d[5], "aria-valuemax":d[6] }, svg);
+      hit[k] = svgEl("line", { "class":"clk-hit", x1:100, y1:100, x2:100, y2:d[2] - 6, "stroke-width":d[3] }, g[k]);
+      g[k].appendChild(d[1]);
+      g[k].addEventListener("keydown", function(e){ onKey(k, e); });
+    });
+    svg.appendChild(pin);                                     // Achse wieder obenauf
+    // Ziehen darf die Seite nicht scrollen/markieren (sonst pointercancel mitten im Zug)
+    svg.style.touchAction = "none";
+    svg.style.userSelect = "none"; svg.style.webkitUserSelect = "none";
+
+    function sync(){
+      var c = cfg.get();
+      clk.set(c.h, c.m);
+      hit.hour.setAttribute("transform", clk.hourHand.getAttribute("transform"));
+      hit.min.setAttribute("transform", clk.minHand.getAttribute("transform"));
+      var txt = ZRTime.spoken(c.h, c.m, cfg.mode());
+      g.hour.setAttribute("aria-valuenow", (c.h % 12) || 12);
+      g.min.setAttribute("aria-valuenow", c.m);
+      g.hour.setAttribute("aria-valuetext", txt);
+      g.min.setAttribute("aria-valuetext", txt);
+    }
+    // jump: erster Sprung beim Antippen — nur die Minute setzen, die Stunde NICHT mitnehmen
+    // (Tippen auf die 9 um 3:00 gibt 3:45, nicht 2:45). Mitnehmen nur beim Weiterziehen.
+    function dragTo(hand, deg, jump){
+      var c = cfg.get(), n;
+      if(hand === "min"){
+        n = ZRTime.dragMinute(c.h, c.m, deg, cfg.snap());
+        if(jump) n = { h:c.h, m:n.m };
+      }
+      else n = { h:ZRTime.hourFromAngle(deg - c.m * 0.5, c.h), m:c.m };   // Stundenzeiger steht um m/2 Grad weiter
+      if(n.h !== c.h || n.m !== c.m) cfg.set(n.h, n.m, hand);
+    }
+    function point(e){
+      var r = svg.getBoundingClientRect();
+      var x = (e.clientX - r.left) * 200 / r.width - 100, y = (e.clientY - r.top) * 200 / r.height - 100;
+      var deg = Math.atan2(x, -y) * 180 / Math.PI;
+      return { r:Math.sqrt(x*x + y*y), deg:(deg + 360) % 360 };
+    }
+    function angDist(a, b){ var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+    function pickHand(p){
+      if(p.r < 8 || p.r > 100) return null;
+      var c = cfg.get(), a = ZRTime.angles(c.h, c.m);
+      var dh = angDist(p.deg, a.hour), dm = angDist(p.deg, a.minute);
+      if(dh < 35 && dm < 35 && angDist(a.hour, a.minute) < 30) return p.r < 54 ? "hour" : "min";
+      if(Math.min(dh, dm) < 35) return dh < dm ? "hour" : "min";
+      return p.r < 58 ? "hour" : "min";                    // irgendwo aufs Zifferblatt: innen Stunde, aussen Minuten
+    }
+    svg.addEventListener("pointerdown", function(e){
+      if(cfg.disabled() || drag || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var p = point(e), hand = pickHand(p);
+      if(!hand) return;
+      e.preventDefault();
+      drag = hand; pid = e.pointerId;
+      try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+      g[hand].classList.add("grab");
+      try{ g[hand].focus({ preventScroll:true }); }catch(err){}
+      dragTo(hand, p.deg, true);
+    });
+    svg.addEventListener("pointermove", function(e){
+      if(!drag || cfg.disabled() || e.pointerId !== pid) return;
+      e.preventDefault();
+      dragTo(drag, point(e).deg);
+    });
+    function up(e){
+      if(!drag || e.pointerId !== pid) return;
+      g[drag].classList.remove("grab");
+      drag = null;
+      try{ svg.releasePointerCapture(e.pointerId); }catch(err){}
+      if(cfg.onRelease) cfg.onRelease();
+    }
+    svg.addEventListener("pointerup", up);
+    svg.addEventListener("pointercancel", up);
+    svg.addEventListener("lostpointercapture", up);
+    function onKey(hand, e){
+      if(e.key === "Enter" && cfg.onEnter){ e.preventDefault(); cfg.onEnter(); return; }
+      var dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowDown") ? -1 : 0;
+      if(!dir) return;
+      e.preventDefault();
+      if(cfg.disabled()) return;
+      var c = cfg.get(), r = ZRTime.add(c.h, c.m, dir * (hand === "min" ? cfg.snap() : 60));
+      cfg.set(r.h, r.m, hand);
+      if(cfg.onRelease) cfg.onRelease();
+    }
+    function lock(on){
+      ["hour", "min"].forEach(function(k){
+        if(on){ g[k].removeAttribute("tabindex"); g[k].setAttribute("aria-disabled", "true"); }
+        else { g[k].setAttribute("tabindex", "0"); g[k].removeAttribute("aria-disabled"); }
+      });
+    }
+    return { clk:clk, g:g, hit:hit, ghost:ghost, sync:sync, dragTo:dragTo, lock:lock };
+  }
+
+  /* =========================================================
+     REITER: MINUTEN-KUCHEN (Sandkasten, Bündeln bei 60)
+     Zustand PIE: Zielzeit wird sofort gesetzt; die Animation zeigt
+     nur den Weg dorthin (Token bricht veraltete Schritte ab).
+     ========================================================= */
+  var PIE = { h:3, m:0, busy:false, tok:0 };
+  var PIEV = null;                                       // {pie, clock, hour, cake, stage}
+  function pieBuildUI(){
+    var pie = pieBuild($("pie-cake"));
+    pie.svg.setAttribute("role", "group");             // Kinder sind bedienbare Knöpfe
+    pie.sectors.forEach(function(g, k){
+      var target = 5 * (k + 1);
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", k === 11 ? "auf 60 Minuten – eine ganze Stunde" : "auf " + target + " Minuten");
+      g.addEventListener("click", function(){ pieSector(k); });
+      g.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " " || e.key === "Spacebar"){ e.preventDefault(); pieSector(k); }
+      });
+    });
+    var clk = clockBuild($("pie-clock"), { size:220, dayIcon:true });
+    clk.svg.setAttribute("aria-label", "Uhr – Zeiger lassen sich ziehen");
+    PIEV = { pie:pie, hour:$("pie-hour"), cake:$("pie-cake"), stage:$("pie-stage") };
+    PIEV.clock = clockDraggable(clk, {
+      get:       function(){ return { h:PIE.h, m:PIE.m }; },
+      set:       pieFromClock,
+      snap:      function(){ return 5; },                 // strukturiert: 5-Minuten-Schritte
+      disabled:  function(){ return PIE.busy; },
+      mode:      function(){ return state.clock; },
+      onRelease: pieSpeak
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#pie-pad button"), function(b){
+      b.onclick = function(){ pieChange(parseInt(b.getAttribute("data-d"), 10)); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#p-pie [data-hd]"), function(b){
+      b.onclick = function(){ pieHourStep(parseInt(b.getAttribute("data-hd"), 10)); };
+    });
+  }
+  // Zeiger der Uhr gezogen: Kuchen & Stunde folgen sofort (ohne Flug-Animation).
+  // Überquert der Minutenzeiger die 12, wird sichtbar gebündelt/entbündelt (Pop + Hinweis).
+  function pieFromClock(h, m, hand){
+    var h0 = PIE.h, dh = ((h - h0 + 36) % 24) - 12;
+    PIE.h = h; PIE.m = m;
+    pieShow(h, m);
+    if(dh === 0) return;                                 // Hinweis vom Bündeln bleibt beim Weiterziehen stehen
+    piePop();
+    var step = dh > 0 ? 1 : -1, day = pieDayHint(h0, { h:h, hourDelta:step });
+    if(hand === "min") pieFeedback(step > 0 ? "60 Minuten sind voll — das ist eine Stunde!" : "Eine Stunde wird wieder zu 60 Minuten.", day);
+    else $("pie-fb").innerHTML = day ? '<span class="pie-day">' + day + '</span>' : "";
+  }
+  // Stunde direkt ±1 (Minuten bleiben) — wie + / − über dem Zahlenhaus
+  function pieHourStep(d){
+    if(PIE.busy || isNaN(d)) return;
+    var h0 = PIE.h, h = (h0 + d + 24) % 24;
+    PIE.h = h;
+    pieShow(h, PIE.m); piePop();
+    var day = pieDayHint(h0, { h:h, hourDelta:d });
+    $("pie-fb").innerHTML = day ? '<span class="pie-day">' + day + '</span>' : "";
+    pieSpeak();
+  }
+  function pieHourText(h){ return ZRTime.digital(h, 0, state.clock).hh; }
+  function pieShow(h, m){
+    PIEV.hour.textContent = pieHourText(h);
+    PIEV.pie.set(m);
+    PIEV.clock.sync();
+    $("pie-digital").innerHTML = timeDigitalHTML(h, m);
+    $("pie-spoken").innerHTML = "<span>" + timeSpokenHTML(h, m) + "</span>";   // ein Grid-Kind: Leerzeichen bleiben
+    var hh = pieHourText(h);
+    $("pie-sum").innerHTML = '<span class="c-hour">' + hh + (hh === "1" ? " Stunde" : " Stunden") + '</span> und ' +
+      '<span class="c-min">' + m + (m === 1 ? " Minute" : " Minuten") + '</span>';
+  }
+  function pieLock(on){
+    PIE.busy = on;
+    PIEV.stage.classList.toggle("locked", on);
+    PIEV.clock.lock(on);
+    var els = Array.prototype.slice.call(document.querySelectorAll("#pie-pad button, #p-pie [data-hd]")).concat(PIEV.pie.sectors);
+    els.forEach(function(el){ if(on) el.setAttribute("aria-disabled", "true"); else el.removeAttribute("aria-disabled"); });
+  }
+  function pieCleanup(){
+    Array.prototype.forEach.call(document.querySelectorAll(".pie-fly"), function(o){ o.remove(); });
+    if(PIEV){ PIEV.cake.classList.remove("lift"); PIEV.hour.classList.remove("pop"); }
+  }
+  function pieEnter(){
+    if(!PIEV) pieBuildUI();
+    PIE.tok++; pieCleanup(); pieLock(false);
+    $("pie-fb").innerHTML = "";
+    pieShow(PIE.h, PIE.m);
+  }
+  function pieSector(k){
+    if(PIE.busy) return;
+    pieChange(5 * (k + 1) - PIE.m);                     // k=11 -> 60 -> bündeln
+  }
+  function pieDayHint(h0, r){
+    if(state.clock === 24){
+      if(r.hourDelta > 0 && r.h === 0) return "Ein neuer Tag beginnt 🌙→☀️";
+      if(r.hourDelta < 0 && h0 === 0)  return "Zurück zum Tag davor ☀️←🌙";
+    } else {
+      if(r.hourDelta > 0 && pieHourText(h0) === "12") return "Nach zwölf kommt wieder eins.";
+      if(r.hourDelta < 0 && pieHourText(r.h) === "12") return "Vor eins kommt zwölf.";
+    }
+    return "";
+  }
+  function pieFeedback(main, day){
+    $("pie-fb").innerHTML = main + (day ? '<span class="pie-day">' + day + '</span>' : "");
+  }
+  function piePop(){
+    PIEV.hour.classList.remove("pop"); void PIEV.hour.offsetWidth; PIEV.hour.classList.add("pop");
+  }
+  // Kuchen kontinuierlich von a nach b füllen/leeren (kein Einzelschritt-Zählen)
+  function pieSweep(a, b, alive, cb){
+    if(a === b){ cb(); return; }
+    var ms = Math.min(360, Math.max(140, Math.abs(b - a) * 14)), t0 = null;
+    function step(ts){
+      if(!alive()) return;
+      if(t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / ms), e = 1 - Math.pow(1 - p, 2);
+      PIEV.pie.set(a + (b - a) * e);
+      if(p < 1) window.requestAnimationFrame(step); else { PIEV.pie.set(b); cb(); }
+    }
+    window.requestAnimationFrame(step);
+  }
+  // Voller Kuchen fliegt zwischen Kuchen und Stundenzahl (toHour: Bündeln, sonst Entbündeln)
+  function pieFly(toHour, alive, cb){
+    var pr = PIEV.pie.svg.getBoundingClientRect(), hr = PIEV.hour.getBoundingClientRect();
+    var W = pr.width;
+    var dx = (hr.left + hr.width/2) - (pr.left + pr.width/2);
+    var dy = (hr.top + hr.height/2) - (pr.top + pr.height/2);
+    var s = Math.max(0.12, (hr.height * 0.5) / W);
+    var atHour = "translate(" + dx + "px," + dy + "px) scale(" + s + ")";
+    var ov = document.createElement("div"); ov.className = "fly-overlay pie-fly"; ov.setAttribute("aria-hidden", "true");
+    var fl = document.createElement("div"); fl.className = "pie-flyer";
+    fl.style.left = pr.left + "px"; fl.style.top = pr.top + "px"; fl.style.width = fl.style.height = W + "px";
+    var mini = pieBuild(fl); mini.set(60);
+    mini.svg.removeAttribute("role"); mini.svg.style.maxWidth = "none";
+    var cover = document.createElement("div"); cover.className = "pie-flycover"; fl.appendChild(cover);
+    if(!toHour){ fl.style.transform = atHour; cover.style.opacity = "1"; cover.style.transitionDelay = ".1s"; }
+    ov.appendChild(fl); document.body.appendChild(ov);
+    fl.getBoundingClientRect();                        // Reflow: Startlage fixieren
+    window.requestAnimationFrame(function(){
+      fl.style.transform = toHour ? atHour : "none";
+      cover.style.opacity = toHour ? "1" : "0";
+    });
+    window.setTimeout(function(){ ov.remove(); if(alive()) cb(); }, 640);
+  }
+  function pieSpeak(){ speak(ZRTime.spoken(PIE.h, PIE.m, state.clock)); }
+  function pieChange(delta){
+    if(PIE.busy || isNaN(delta)) return;
+    var h0 = PIE.h, m0 = PIE.m, r = ZRTime.add(h0, m0, delta);
+    PIE.h = r.h; PIE.m = r.m;
+    if(r.hourDelta === 0){ $("pie-fb").innerHTML = ""; pieShow(r.h, r.m); pieSpeak(); return; }
+    var main = r.hourDelta > 0 ? "60 Minuten sind voll — das ist eine Stunde!" : "Eine Stunde wird wieder zu 60 Minuten.";
+    var day = pieDayHint(h0, r);
+    if(pvReduced()){ pieShow(r.h, r.m); pieFeedback(main, day); pieSpeak(); return; }
+    var tok = ++PIE.tok;
+    function alive(){ return tok === PIE.tok && state.mode === "pie"; }
+    function done(){ if(!alive()) return; pieShow(r.h, r.m); pieLock(false); pieSpeak(); }
+    function later(ms, fn){ window.setTimeout(function(){ if(alive()) fn(); }, ms); }
+    pieLock(true);
+    $("pie-fb").innerHTML = "";
+    if(r.hourDelta > 0){
+      // Bündeln: auffüllen bis 60 → Kuchen hebt sich → fliegt zur Stunde → Stunde +1 → Rest auffüllen
+      pieSweep(m0, 60, alive, function(){
+        PIEV.cake.classList.add("lift"); pieFeedback(main, day);
+        later(420, function(){
+          pieFly(true, alive, function(){
+            PIEV.hour.textContent = pieHourText(r.h); piePop();
+            later(260, function(){ pieSweep(0, r.m, alive, done); });
+          });
+          PIEV.pie.set(0); PIEV.cake.classList.remove("lift");
+        });
+      });
+    } else {
+      // Entbündeln: Minuten wegnehmen bis 0 → Stunde gibt einen vollen Kuchen ab → Rest abziehen
+      pieSweep(m0, 0, alive, function(){
+        PIEV.hour.textContent = pieHourText(r.h); piePop(); pieFeedback(main, day);
+        pieFly(false, alive, function(){
+          PIEV.pie.set(60); PIEV.cake.classList.add("lift");
+          later(380, function(){ PIEV.cake.classList.remove("lift"); pieSweep(60, r.m, alive, done); });
+        });
+      });
+    }
+  }
+
+  /* =========================================================
+     REITER: UHR LESEN (Spiel)
+     Zustand RD. Eine Zeit in Darstellung "from", Antwort-Chips in "to".
+     Falsche Wahl wird nur kurz markiert, nicht gesperrt.
+     ========================================================= */
+  var RD = { level:1, target:null, from:"analog", to:"spoken", round:0, hits:0, tok:0, missed:false, done:false };
+  var RD_ROUNDS = 8;
+  var RD_PAIRS = [["analog","spoken"], ["digital","analog"], ["spoken","digital"],
+                  ["analog","digital"], ["spoken","analog"], ["digital","spoken"]];
+  var RD_QUESTION = { spoken:"Wie sagt man das?", digital:"Wie schreibt man das?", analog:"Welche Uhr zeigt das?" };
+  var RD_BOUND = false;
+  function rdSpokenText(t){ return ZRTime.spoken(t.h, t.m, state.clock); }
+  function rdShow(id, on){ $(id).hidden = !on; }
+  function rdEnter(){
+    if(!RD_BOUND){
+      RD_BOUND = true;
+      Array.prototype.forEach.call(document.querySelectorAll("#p-read .hs-tile[data-level]"), function(tile){
+        tile.onclick = function(){ rdStart(parseInt(tile.getAttribute("data-level"), 10)); };
+      });
+      $("rd-levelbtn").onclick = rdEnter;
+      $("rd-next").onclick = rdNext;
+      $("rd-speak").onclick = function(){ if(RD.target) speak(rdSpokenText(RD.target), true); };
+      $("rd-again").onclick = function(){ rdStart(RD.level); };
+      $("rd-nextlevel").onclick = function(){ rdStart(Math.min(3, RD.level + 1)); };
+    }
+    RD.tok++;
+    rdShow("rd-levels", true); rdShow("rd-game", false); rdShow("rd-end", false);
+  }
+  function rdStart(level){
+    RD.level = level; RD.round = 0; RD.hits = 0; RD.tok++;
+    rdShow("rd-levels", false); rdShow("rd-end", false); rdShow("rd-game", true);
+    rdRound();
+  }
+  function rdRound(){
+    var pair = RD_PAIRS[RD.round % RD_PAIRS.length];
+    RD.from = pair[0]; RD.to = pair[1]; RD.missed = false; RD.done = false;
+    RD.target = ZRTime.randomTime(RD.level, state.clock);
+    var t = RD.target;
+    $("rd-progress").textContent = "Aufgabe " + (RD.round + 1) + " von " + RD_ROUNDS;
+    var pr = $("rd-prompt");
+    pr.innerHTML = "";
+    if(RD.from === "analog"){
+      var c = clockBuild(pr, { size:200, dayIcon:true }); c.set(t.h, t.m);
+    } else if(RD.from === "digital"){
+      pr.innerHTML = "<span>" + timeDigitalHTML(t.h, t.m) + "</span>";
+    } else {
+      pr.innerHTML = "<span>" + timeSpokenHTML(t.h, t.m) + "</span>";
+    }
+    rdShow("rd-speak", RD.from === "spoken");
+    $("rd-q").textContent = RD_QUESTION[RD.to];
+    var items = hsShuffle([t].concat(ZRTime.distractors(t, RD.level, state.clock, 3)));
+    var box = $("rd-opts"); box.innerHTML = "";
+    items.forEach(function(it){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt rd-" + RD.to;
+      if(ZRTime.same(it, t, state.clock)) b.dataset.right = "1";
+      if(RD.to === "analog"){
+        b.setAttribute("aria-label", rdSpokenText(it));
+        var holder = document.createElement("span");
+        b.appendChild(holder);
+        var mc = clockBuild(holder, { size:90, dayIcon:true }); mc.set(it.h, it.m);
+        mc.svg.setAttribute("aria-hidden", "true"); mc.svg.removeAttribute("role"); mc.svg.removeAttribute("aria-label");
+      } else if(RD.to === "digital"){
+        b.innerHTML = "<span>" + timeDigitalHTML(it.h, it.m) + "</span>";
+      } else {
+        b.innerHTML = "<span>" + timeSpokenHTML(it.h, it.m) + "</span>";
+      }
+      b.onclick = function(){ rdPick(b, it); };
+      box.appendChild(b);
+    });
+    var fb = $("rd-fb"); fb.textContent = ""; fb.className = "feedback rd-fb";
+    rdShow("rd-next", false);
+    $("rd-next").textContent = (RD.round === RD_ROUNDS - 1) ? "Zum Ergebnis →" : "Weiter →";
+    if(RD.from === "spoken") speak(rdSpokenText(t));
+  }
+  function rdRightText(t){
+    var m = t.m;
+    if(m === 0)  return "Der Minutenzeiger zeigt nach oben — das ist eine volle Stunde.";
+    if(m === 30) return "Der Minutenzeiger zeigt nach unten — das ist halb.";
+    if(m === 15) return "Viertel: der Minutenzeiger steht bei der 3.";
+    if(m === 45) return "Viertel: der Minutenzeiger steht bei der 9.";
+    var n = Math.floor(m / 5) || 12;
+    if(m % 5 === 0) return "Der lange Zeiger steht bei der " + n + " — das sind " + m + " Minuten.";
+    return "Der lange Zeiger steht kurz nach der " + n + " — das sind " + m + " Minuten.";
+  }
+  /* Gemeinsame Fehler-Diagnose für „Uhr lesen" und „Uhr stellen" (p = Antwort, t = Ziel).
+     dayAware: Tageshälfte zählt (24-h-Modus, nicht am Zifferblatt). */
+  function timeDiagnose(p, t, dayAware){
+    var h12 = (p.h % 12) === (t.h % 12), mOk = p.m === t.m;
+    var halbM = t.m === 25 || t.m === 30 || t.m === 35;
+    var prev = dayAware ? p.h === (t.h + 23) % 24 : (p.h % 12) === (t.h + 11) % 12;
+    var next = dayAware ? p.h === (t.h + 1) % 24  : (p.h % 12) === (t.h + 1) % 12;
+    return {
+      h12: h12,                                         // Stunde stimmt am Zifferblatt
+      hOk: dayAware ? p.h === t.h : h12,
+      mOk: mOk,
+      dayHalf: dayAware && h12 && p.h !== t.h,          // nur die Tageshälfte falsch (3 statt 15)
+      swapped: !mOk && p.m === (t.h % 12) * 5 && (p.h % 12) === Math.round(t.m / 5) % 12,
+      halbPrev: mOk && halbM && prev,                   // „halb vier" als halb drei gelesen
+      halbNext: mOk && halbM && next,                   // „halb vier" auf vier gestellt
+      vorNext: mOk && t.m > 30 && !halbM && next        // „… vor vier": Stunde schon vier
+    };
+  }
+  var TIME_SWAPPED = "Die Zeiger sind vertauscht: der kurze Zeiger zeigt die Stunde, der lange die Minuten.";
+  function timeHalbText(t){
+    var w = ZRTime.wordHour(t.h + 1, false);
+    return t.m === 30
+      ? "Fast! Halb " + w + " heisst: die halbe Stunde auf dem Weg zu " + w + "."
+      : "Fast! Bei „halb " + w + "“ denk an die halbe Stunde auf dem Weg zu " + w + ".";
+  }
+  function rdWrongText(t, p){
+    var d = timeDiagnose(p, t, state.clock === 24);
+    if(d.h12 && d.mOk) return (RD.from === "analog" || RD.to === "analog")
+      ? "Stunde und Minuten stimmen — schau auf die Tageszeit unter der Uhr."
+      : "Stunde und Minuten stimmen — achte auf die Tageszeit.";
+    if(d.halbPrev) return timeHalbText(t);
+    if(d.swapped) return TIME_SWAPPED;
+    if(d.h12) return "Die Stunde stimmt — schau nochmal auf die Minuten: Wo steht der lange Zeiger?";
+    if(d.mOk) return "Die Minuten stimmen — schau nochmal auf die Stunde: Wo steht der kurze Zeiger?";
+    return "Noch nicht ganz. Schau erst auf die Stunde, dann auf die Minuten.";
+  }
+  function rdPick(btn, it){
+    if(RD.done) return;
+    var fb = $("rd-fb");
+    if(ZRTime.same(it, RD.target, state.clock)){
+      RD.done = true;
+      if(!RD.missed) RD.hits++;
+      btn.classList.remove("wrong"); btn.classList.add("right");
+      Array.prototype.forEach.call($("rd-opts").children, function(o){ o.disabled = true; });
+      fb.className = "feedback rd-fb good";
+      fb.textContent = "Richtig! " + rdRightText(RD.target);
+      rdShow("rd-next", true);
+      $("rd-next").focus();
+    } else {
+      RD.missed = true;
+      btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+      var tok = RD.tok, rnd = RD.round;
+      window.setTimeout(function(){ if(tok === RD.tok && rnd === RD.round) btn.classList.remove("wrong"); }, 700);
+      fb.className = "feedback rd-fb fb-try";
+      fb.textContent = rdWrongText(RD.target, it);
+    }
+  }
+  function rdNext(){
+    if(!RD.done) return;
+    RD.round++;
+    if(RD.round >= RD_ROUNDS){
+      rdShow("rd-game", false); rdShow("rd-end", true);
+      $("rd-endtext").textContent = "Du hast " + RD.hits + " von " + RD_ROUNDS + " auf Anhieb erkannt.";
+      rdShow("rd-nextlevel", RD.level < 3);
+      $("rd-again").focus();
+    } else rdRound();
+  }
+
+  /* =========================================================
+     REITER: UHR STELLEN (Spiel)
+     Zustand ST. Vorgabe in einer Darstellung, Antwort in einer anderen:
+     gesprochen → Analoguhr stellen, gesprochen → digital schreiben,
+     Analoguhr → digital schreiben. Kein Verlieren; Zähler nur „auf Anhieb".
+     Die Analoguhr zeigt nur 12 Stunden → Analog-Prüfung ohne Tageshälfte.
+     ========================================================= */
+  var ST = { level:1, target:null, kind:"spoken→analog", cur:{h:0,m:0}, round:0, hits:0,
+             tries:0, missed:false, done:false, drag:null, pid:null, field:"h", hh:"", mm:"" };
+  var ST_ROUNDS = 8;
+  var ST_KINDS = ["spoken→analog", "spoken→digital", "analog→digital"];
+  var ST_BOUND = false;
+  var SV = null;                                        // {clk, g:{hour,min}, hit:{hour,min}, ghost:{hour,min}}
+  function stIsAnalog(){ return ST.kind === "spoken→analog"; }
+  function stSnap(){ return ST.level < 3 ? 5 : 1; }
+  function stEnter(){
+    if(!ST_BOUND){
+      ST_BOUND = true;
+      Array.prototype.forEach.call(document.querySelectorAll("#p-set .hs-tile[data-level]"), function(tile){
+        tile.onclick = function(){ stStart(parseInt(tile.getAttribute("data-level"), 10)); };
+      });
+      $("st-levelbtn").onclick = stEnter;
+      $("st-check").onclick = function(){ stCheck(); };
+      $("st-next").onclick = stNext;
+      $("st-speak").onclick = function(){ if(ST.target) speak(rdSpokenText(ST.target), true); };
+      $("st-again").onclick = function(){ stStart(ST.level); };
+      $("st-nextlevel").onclick = function(){ stStart(Math.min(3, ST.level + 1)); };
+      stBindDigital();
+    }
+    ST.drag = null;
+    rdShow("st-levels", true); rdShow("st-game", false); rdShow("st-end", false);
+  }
+  function stStart(level){
+    ST.level = level; ST.round = 0; ST.hits = 0;
+    rdShow("st-levels", false); rdShow("st-end", false); rdShow("st-game", true);
+    stRound();
+  }
+  function stRound(){
+    ST.kind = ST_KINDS[ST.round % ST_KINDS.length];
+    ST.target = ZRTime.randomTime(ST.level, state.clock);
+    ST.tries = 0; ST.missed = false; ST.done = false; ST.drag = null;
+    var t = ST.target;
+    $("st-progress").textContent = "Aufgabe " + (ST.round + 1) + " von " + ST_ROUNDS;
+    var pr = $("st-prompt"); pr.innerHTML = "";
+    var fromAnalog = ST.kind === "analog→digital";
+    if(fromAnalog){ var c = clockBuild(pr, { size:200, dayIcon:true }); c.set(t.h, t.m); }
+    else pr.innerHTML = "<span>" + timeSpokenHTML(t.h, t.m) + "</span>";
+    rdShow("st-speak", !fromAnalog);
+    $("st-q").textContent = stIsAnalog() ? "Stell die Uhr." : "Schreib die Uhrzeit.";
+    // Analog: Startzeit volle Stunde in derselben Tageshälfte, aber nicht die Zielstunde
+    var i = Math.floor(Math.random() * 11); if(i >= t.h % 12) i++;
+    ST.cur = { h:(t.h >= 12 ? 12 : 0) + i, m:0 };
+    ST.hh = ""; ST.mm = ""; ST.field = "h";
+    rdShow("st-analog", stIsAnalog()); rdShow("st-digital", !stIsAnalog());
+    if(stIsAnalog()) stBuildAnalog(); else stDigitalRender();
+    stLock(false);
+    var fb = $("st-fb"); fb.innerHTML = ""; fb.className = "feedback rd-fb";
+    rdShow("st-check", true); rdShow("st-next", false);
+    $("st-next").textContent = (ST.round === ST_ROUNDS - 1) ? "Zum Ergebnis →" : "Weiter →";
+    if(!fromAnalog) speak(rdSpokenText(t));
+  }
+
+  /* ---- Analoguhr stellen: Zeiger ziehen (Pointer) und Pfeiltasten ---- */
+  function stBuildAnalog(){
+    var clk = clockBuild($("st-analog"), { size:260 });
+    clk.svg.setAttribute("aria-label", "Uhr zum Stellen");
+    SV = clockDraggable(clk, {
+      get:      function(){ return ST.cur; },
+      set:      function(h, m){ ST.cur = { h:h, m:m }; stSync(); },
+      snap:     stSnap,
+      disabled: function(){ return ST.done; },
+      mode:     function(){ return 12; },
+      onEnter:  stCheck
+    });
+    stSync();
+  }
+  function stSync(){
+    if(!SV || !stIsAnalog()) return;
+    SV.sync();
+    SV.g.hour.classList.remove("st-off"); SV.g.min.classList.remove("st-off");
+  }
+  function stSetCur(h, m){ ST.cur = { h:h, m:m }; stSync(); }
+  function stDragTo(hand, deg){ SV.dragTo(hand, deg); }
+
+  /* ---- Digitalzeit schreiben: zwei Felder, Ziffern-Pad + Tastatur ---- */
+  function stBindDigital(){
+    $("st-hh").onclick = function(){ stField("h"); };
+    $("st-mm").onclick = function(){ stField("m"); };
+    Array.prototype.forEach.call(document.querySelectorAll("#st-keys button"), function(b){
+      b.onclick = function(){ stInput(b.getAttribute("data-k")); };
+    });
+    document.addEventListener("keydown", function(e){
+      if(state.mode !== "set" || $("st-game").hidden || $("st-digital").hidden || ST.done) return;
+      if(e.ctrlKey || e.metaKey || e.altKey) return;
+      var inDigital = $("st-digital").contains(document.activeElement);
+      var k = e.key;
+      if(/^[0-9]$/.test(k)){ e.preventDefault(); stInput(k); }
+      else if(k === "Backspace" || k === "Delete"){ e.preventDefault(); stInput("del"); }
+      else if(k === ":" || k === "."){ e.preventDefault(); stField("m"); }
+      else if(inDigital && k === "ArrowRight"){ e.preventDefault(); stField("m"); }
+      else if(inDigital && k === "ArrowLeft"){ e.preventDefault(); stField("h"); }
+      else if(inDigital && k === "Enter" && document.activeElement.classList.contains("st-field")){ e.preventDefault(); stCheck(); }
+    });
+  }
+  function stField(f){ ST.field = f; stDigitalRender(); }
+  function stInput(k){
+    if(ST.done) return;
+    var f = ST.field, key = f === "h" ? "hh" : "mm";
+    if(k === "sw"){ stField(f === "h" ? "m" : "h"); return; }
+    if(k === "del"){
+      if(ST[key] === "" && f === "m"){ ST.field = "h"; key = "hh"; }
+      ST[key] = ST[key].slice(0, -1);
+    } else {
+      ST[key] = ST[key].length < 2 ? ST[key] + k : k;    // volles Feld: neu beginnen
+      // Stunde fertig, wenn zwei Ziffern oder keine zweistellige Stunde mehr möglich ist
+      var max = state.clock === 24 ? 2 : 1;
+      if(f === "h" && (ST.hh.length === 2 || parseInt(ST.hh, 10) > max)) ST.field = "m";
+    }
+    $("st-hh").classList.remove("st-off"); $("st-mm").classList.remove("st-off");
+    stDigitalRender();
+  }
+  function stDigitalRender(){
+    var ph = '<span class="ph">––</span>';
+    var hh = $("st-hh"), mm = $("st-mm");
+    hh.innerHTML = ST.hh ? ST.hh : ph;
+    mm.innerHTML = ST.mm ? ST.mm : ph;
+    hh.setAttribute("aria-pressed", ST.field === "h" ? "true" : "false");
+    mm.setAttribute("aria-pressed", ST.field === "m" ? "true" : "false");
+    hh.setAttribute("aria-label", "Stunde: " + (ST.hh || "leer"));
+    mm.setAttribute("aria-label", "Minuten: " + (ST.mm || "leer"));
+  }
+  function stLock(on){
+    Array.prototype.forEach.call(document.querySelectorAll("#st-keys button, .st-field"), function(b){ b.disabled = on; });
+    if(SV) SV.lock(on);
+  }
+
+  /* ---- Prüfen und Rückmeldung ---- */
+  var ST_H = '<span class="c-hour">Stunde</span>', ST_M = '<span class="c-min">Minuten</span>';
+  function stCap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function stRightText(t){
+    if(ST.kind !== "spoken→digital") return rdRightText(t);
+    var s = "Vorne die " + ST_H + ", hinten die " + ST_M + ".";
+    if(state.clock === 24 && t.h > 12) s += " Nach dem Mittag zählt man weiter: " + (t.h - 12) + " + 12 = " + t.h + ".";
+    return s;
+  }
+  function stWrongText(t, c){
+    var analog = stIsAnalog();
+    var d = timeDiagnose(c, t, !analog && state.clock === 24);   // Zifferblatt kennt keine Tageshälfte
+    var next = ZRTime.wordHour(t.h + 1, false), nextUhr = ZRTime.wordHour(t.h + 1, true) + " Uhr";
+    if(d.dayHalf)
+      return stCap(ZRTime.dayPart(t.h).word) + " schreibt man " + t.h + "." +
+             (d.mOk ? "" : " Schau auch nochmal die " + ST_M + " an.");
+    if(d.hOk && !d.mOk) return "Die " + ST_H + " passt, schau nochmal die " + ST_M + " an." +
+             (analog ? " Wo muss der lange Zeiger stehen?" : "");
+    if(d.halbNext) return timeHalbText(t) + " Es ist also noch nicht " + nextUhr + ".";
+    if(d.vorNext) return "Fast! Es ist noch nicht " + nextUhr + " — die " + ST_H + " " + next + " kommt erst.";
+    if(!d.hOk && d.mOk)
+      return "Die " + ST_M + " passen, schau nochmal die " + ST_H + " an." + (analog ? " Wo muss der kurze Zeiger stehen?" : "");
+    if(analog && d.swapped) return TIME_SWAPPED;
+    return analog ? "Noch nicht ganz. Stell zuerst den kurzen Zeiger auf die " + ST_H + ", dann den langen auf die " + ST_M + "."
+                  : "Noch nicht ganz. Schreib vorne die " + ST_H + " und hinten die " + ST_M + ".";
+  }
+  // Digitale Eingabe lesen; liefert {cur} oder {msg} (Hinweis ohne Prüfung)
+  function stReadDigital(){
+    if(ST.hh === "" || ST.mm === "") return { msg:"Schreib " + (ST.hh === "" ? "die " + ST_H : "die " + ST_M) + " noch auf." };
+    var h = parseInt(ST.hh, 10), m = parseInt(ST.mm, 10);
+    if(state.clock === 12 && (h < 1 || h > 12)) return { msg:"Auf der Uhr gibt es die Stunden 1 bis 12.", part:"h" };
+    if(state.clock === 24 && h > 23) return { msg:"Ein Tag hat die Stunden 0 bis 23.", part:"h" };
+    if(ST.mm.length < 2) return { msg:"Minuten schreibt man immer mit zwei Ziffern, z. B. 05.", part:"m" };
+    if(m > 59) return { msg:"Die Minuten gehen bis 59 — bei 60 ist schon eine ganze Stunde voll.", part:"m" };
+    return { cur:{ h:h, m:m } };
+  }
+  function stCheck(){
+    var t = ST.target, fb = $("st-fb");
+    if(!stIsAnalog()){
+      var rd = stReadDigital();
+      if(rd.msg){
+        if(ST.done) return false;
+        fb.className = "feedback rd-fb fb-try"; fb.innerHTML = rd.msg;
+        if(rd.part) $(rd.part === "h" ? "st-hh" : "st-mm").classList.add("st-off");
+        return false;
+      }
+      ST.cur = rd.cur;
+    }
+    var mode = stIsAnalog() ? 12 : state.clock;                // Zifferblatt kennt keine Tageshälfte
+    var ok = ZRTime.same(ST.cur, t, mode);
+    if(ST.done) return ok;
+    if(ok){
+      ST.done = true;
+      if(!ST.missed) ST.hits++;
+      stLock(true);
+      if(SV && stIsAnalog()){ SV.ghost.hour.setAttribute("visibility", "hidden"); SV.ghost.min.setAttribute("visibility", "hidden"); }
+      fb.className = "feedback rd-fb good";
+      fb.innerHTML = "Richtig! " + stRightText(t);
+      rdShow("st-check", false); rdShow("st-next", true);
+      $("st-next").focus();
+      return true;
+    }
+    ST.missed = true; ST.tries++;
+    var c = ST.cur;
+    var hOk = mode === 24 ? c.h === t.h : (c.h % 12) === (t.h % 12), mOk = c.m === t.m;
+    fb.className = "feedback rd-fb fb-try";
+    fb.innerHTML = stWrongText(t, c);
+    if(stIsAnalog()){
+      var a = ZRTime.angles(t.h, t.m);
+      [["hour", hOk, a.hour], ["min", mOk, a.minute]].forEach(function(d){
+        var off = !d[1];
+        SV.g[d[0]].classList.toggle("st-off", off);
+        var showGhost = off && ST.tries >= 2;
+        SV.ghost[d[0]].setAttribute("visibility", showGhost ? "visible" : "hidden");
+        SV.ghost[d[0]].setAttribute("transform", "rotate(" + d[2] + " 100 100)");
+      });
+    } else {
+      $("st-hh").classList.toggle("st-off", !hOk);
+      $("st-mm").classList.toggle("st-off", !mOk);
+      stField(hOk ? "m" : "h");
+    }
+    return false;
+  }
+  function stNext(){
+    if(!ST.done) return;
+    ST.round++;
+    if(ST.round >= ST_ROUNDS){
+      rdShow("st-game", false); rdShow("st-end", true);
+      $("st-endtext").textContent = "Du hast " + ST.hits + " von " + ST_ROUNDS + " auf Anhieb richtig gestellt.";
+      rdShow("st-nextlevel", ST.level < 3);
+      $("st-again").focus();
+    } else stRound();
+  }
+  // Test-Hook (Teil der Schnittstelle, s. Plan Task 6)
+  window.__stDebug = {
+    ST: ST,
+    setCur: function(h, m){
+      ST.cur = { h:h, m:m };
+      var d = ZRTime.digital(h, m, state.clock); ST.hh = d.hh; ST.mm = d.mm;
+      if(stIsAnalog()) stSync(); else stDigitalRender();
+    },
+    dragMinuteTo: function(deg){ stDragTo("min", deg); },
+    check: function(){ return stCheck(); }
+  };
+
+  /* =========================================================
      Reiter, Einstellungen
      ========================================================= */
-  var tabs = { explore:"tab-explore", flash:"tab-flash", house:"tab-house", line:"tab-line" };
-  var panels = { explore:"p-explore", flash:"p-flash", house:"p-house", line:"p-line" };
+  var MODES = {
+    start:       { tab:null,            panel:"p-start" },
+    flash:       { tab:"tab-flash",     panel:"p-flash" },
+    house:       { tab:"tab-house",     panel:"p-house" },
+    line:        { tab:"tab-line",      panel:"p-line" },
+    pie:         { tab:"tab-pie",       panel:"p-pie" },
+    read:        { tab:"tab-read",      panel:"p-read" },
+    set:         { tab:"tab-set",       panel:"p-set" }
+  };
+  var FIRST_MODE = { num:"house", time:"pie" };            // Zahlen → Zahlenhaus, Uhrzeit → Minuten-Kuchen
   function setMode(m){
     state.mode = m;
-    Object.keys(tabs).forEach(function(k){
-      $(tabs[k]).setAttribute("aria-selected", k===m ? "true":"false");
-      var p = $(panels[k]);
+    flTok++;      // laufende Blitzblick-Timer verwerfen
+    Object.keys(MODES).forEach(function(k){
+      if(MODES[k].tab) $(MODES[k].tab).setAttribute("aria-selected", k===m ? "true":"false");
+      var p = $(MODES[k].panel);
       if(k===m){ p.classList.add("active"); p.hidden=false; } else { p.classList.remove("active"); p.hidden=true; }
     });
     if("speechSynthesis" in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
     if(m==="flash") resetFlash();
     if(m==="house") hsEnter();
     if(m==="line"){ lnBuildTicks(); lnNew(); }
-    if(m==="explore") exRender(false);
+    if(m==="pie") pieEnter();
+    if(m==="read") rdEnter();
+    if(m==="set") stEnter();
   }
-  Object.keys(tabs).forEach(function(k){ $(tabs[k]).onclick = function(){ setMode(k); }; });
+  Object.keys(MODES).forEach(function(k){ if(MODES[k].tab) $(MODES[k].tab).onclick = function(){ setMode(k); }; });
+  Array.prototype.forEach.call(document.querySelectorAll(".start-tile[data-chapter]"), function(tile){
+    tile.onclick = function(){ setChapter(tile.getAttribute("data-chapter")); };
+  });
+
+  // c = "num" | "time" | null (null = Startauswahl)
+  function setChapter(c){
+    state.chapter = c;
+    document.querySelector(".stage").classList.toggle("is-start", !c);
+    $("chap-num").setAttribute("aria-pressed", c==="num" ? "true":"false");
+    $("chap-time").setAttribute("aria-pressed", c==="time" ? "true":"false");
+    $("tabs-num").hidden = c!=="num";
+    $("tabs-time").hidden = c!=="time";
+    $("range-seg").hidden = c!=="num";
+    $("clock-seg").hidden = c!=="time";
+    setMode(c ? FIRST_MODE[c] : "start");
+  }
+  $("home").onclick = function(e){ e.preventDefault(); setChapter(null); };
+  $("chap-num").onclick = function(){ setChapter("num"); };
+  $("chap-time").onclick = function(){ setChapter("time"); };
 
   function setMax(m){
     state.max = m;
     $("r10").setAttribute("aria-pressed", m===10 ? "true":"false");
     $("r20").setAttribute("aria-pressed", m===20 ? "true":"false");
-    if(exVal > m) exVal = m;
     // aktuellen Modus neu aufbauen
     setMode(state.mode);
   }
   $("r10").onclick = function(){ setMax(10); };
   $("r20").onclick = function(){ setMax(20); };
+
+  function setClock(n){
+    state.clock = n;
+    $("clock-12").setAttribute("aria-pressed", n===12 ? "true":"false");
+    $("clock-24").setAttribute("aria-pressed", n===24 ? "true":"false");
+    setMode(state.mode);
+  }
+  $("clock-12").onclick = function(){ setClock(12); };
+  $("clock-24").onclick = function(){ setClock(24); };
 
   $("sound").onclick = function(){
     state.sound = !state.sound;
@@ -1424,8 +2649,8 @@
     document.documentElement.setAttribute("data-theme", next);
   };
 
-  // Start
-  exRender(false);
+  // Start: Auswahl Zahlen oder Uhrzeit
+  setChapter(null);
 })();
 </script>
 </body>

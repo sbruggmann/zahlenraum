@@ -3,11 +3,13 @@
 ## 1. Auftrag in einem Satz
 
 Eine interaktive Web-App, die Kindern hilft, **Zahlen im Zahlenraum als strukturierte
-Mengen und über ihren Stellenwert zu begreifen — damit sie rechnen statt zählen.**
+Mengen und über ihren Stellenwert zu begreifen — damit sie rechnen statt zählen.** Ein zweites
+Kapitel, **Uhrzeit**, überträgt dieselbe Haltung auf die Uhr: Zeit lesen und schreiben, ohne
+Minuten abzuzählen.
 
 ## 2. Zielgruppe & Rahmen
 
-- **Kinder ca. 5–8 Jahre** (1./2. Klasse, Übergang Kindergarten → Schule).
+- **Kinder ca. 5–8 Jahre** (Kapitel Uhrzeit: ca. 6–8, volle Stunden werden schon gelesen) (1./2. Klasse, Übergang Kindergarten → Schule).
 - **Zwei Nutzergruppen:** das Kind bedient die App selbst; Eltern/Lehrperson richten ein und
   begleiten. Es braucht darum sowohl kindgerechte Bedienung als auch einen kurzen,
   fachlich glaubwürdigen Erklärteil für Erwachsene.
@@ -38,6 +40,8 @@ Jede Übung muss aus mindestens einem dieser Prinzipien begründbar sein:
 - **E-I-S-Prinzip (Bruner) & Darstellungswechsel:** zwischen Menge (enaktiv/ikonisch), Bild
   und Ziffer (symbolisch) wechseln.
 - **Invarianz/Konservierung (Piaget):** die Menge bleibt gleich, egal wie sie angeordnet ist.
+- **Uhr als Bündelungssystem (Basis 60):** 60 Minuten werden eine Stunde — dasselbe Prinzip wie
+  beim Zehner, nur mit anderer Basis. Der Kontrast zur 10 schärft das Bündelungsverständnis.
 
 ## 5. Durchgängiges Leitinstrument: das Zwanzigerfeld mit Fünferstruktur
 
@@ -50,15 +54,17 @@ Jede Übung muss aus mindestens einem dieser Prinzipien begründbar sein:
 
 ## 6. Die Übungen (didaktische Anforderungen)
 
-Vier Übungen, zwischen denen man wechseln kann. Wählbarer Zahlenraum **bis 10 / bis 20** für
-die mengenbasierten Übungen (erst 10 sichern, dann 20).
+Zwei Kapitel: **Zahlen** und **Uhrzeit**. Beim Start wählt das Kind das Kapitel; danach ist es
+oben jederzeit umschaltbar. Im Kapitel Zahlen gibt es drei Übungen, zwischen denen man wechseln
+kann (Start im Zahlenhaus). Wählbarer Zahlenraum **bis 10 /
+bis 20** für die mengenbasierten Übungen (erst 10 sichern, dann 20).
 
-### 6.1 Entdecken
-- **Zweck:** Zahlverständnis aufbauen — jede Zahl als Zehner/Einer **und** als „Kraft der
-  Fünf" zeigen (z. B. 13 = 10 + 3, und 5 + 5 + 3).
-- **Kind:** stellt eine Zahl frei ein und sieht sofort ihren strukturierten Aufbau.
-- **Regel:** immer strukturierte Menge + zugehörige symbolische Zerlegung gleichzeitig
-  (Darstellungswechsel).
+### 6.1 Start: Kapitel wählen
+- **Zweck:** Einstieg der App — ersetzt den früheren Reiter „Entdecken" und die Übersichten.
+- **Kind:** wählt mit einer grossen Kachel **Zahlen** oder **Uhrzeit** und landet direkt in der
+  Kernübung des Kapitels (Zahlenhaus bzw. Minuten-Kuchen).
+- **Regel:** Der freie Sandkasten lebt dort weiter, wo das Modell steckt: im Zahlenhaus
+  (Modus „Entdecken") und im Minuten-Kuchen.
 
 ### 6.2 Blitzblick
 - **Zweck:** Subitizing/strukturelles Sehen trainieren, Zählen unmöglich machen.
@@ -111,17 +117,87 @@ die mengenbasierten Übungen (erst 10 sichern, dann 20).
 ## 7. Sprache, Copy & Rückmeldungen
 
 - Durchgehend **Deutsch**, kindgerecht, kurze Sätze, aktive Formulierungen.
-- **Optionale Sprachausgabe** (Vorlesen) unterstützt die Verknüpfung Menge ↔ Zahlwort
+- **Optionale Sprachausgabe** (Vorlesen, standardmässig aus) unterstützt die Verknüpfung Menge ↔ Zahlwort
   (verbaler Code).
 - Rückmeldungen benennen die **Struktur/Strategie**, nicht nur richtig/falsch.
+- Uhrzeit: **Hochdeutsch**, pro Uhrzeit genau eine richtige gesprochene Form (siehe 7a).
 - Erklärteil „Für Eltern & Lehrpersonen": knapp begründen, warum jede Übung gegen das Zählen
   hilft; Tipp „Frag: Woran hast du das *gesehen*?".
+
+## 7a. Kapitel Uhrzeit
+
+### Zweck
+Die Uhrzeit **lesen und schreiben** und zwischen drei Darstellungen wechseln: **gesprochen**
+(„zwanzig nach drei"), **digital** („3:20 Uhr") und **analog** (Stunden- und Minutenzeiger).
+Ausgangslage: Das Kind liest volle Stunden schon; das Kapitel beginnt bei „Wo steht der
+Minutenzeiger?" und steigert sich: volle/halbe Stunde, Viertel, 5-Minuten-Schritte, minutengenau.
+
+### Prinzipien
+- **Bündelung mit 60:** Minuten füllen einen Kuchen; bei 60 wird gebündelt (eine Stunde, Kuchen
+  leer). Gegenstück zum Zahlenhaus, nur mit 60 statt 10.
+- **E-I-S / Darstellungswechsel:** gesprochen – digital – analog; die Vorgabe kommt immer aus
+  einer anderen Darstellung als die Antwort, nie bloss abschreiben.
+- **Anker statt Zählen:** Viertel, halb und die 5er-Marken des Zifferblatts dienen zur
+  Verortung (analog zum Zahlenstrahl) — Minutenstriche werden nicht einzeln gezählt.
+- **Farbe ist Bedeutung:** eine feste **Stundenfarbe** (`--hour`, Magenta) und eine feste
+  **Minutenfarbe** (`--minute`, Türkis) in allen Darstellungen: Stundenzeiger, Stundenzahl,
+  Stundenwort bzw. Minutenzeiger, Kuchen, Minutenzahl, Minutenteil im Satz. Bewusst verschieden
+  von Rot/Blau (Fünferstruktur), Grün (richtig) und Holz (Zahlenhaus).
+- **12 h / 24 h:** Schalter statt „bis 10 / bis 20", gleiche Logik (erst 12 h sichern, dann 24 h).
+  12 h: digital 1–12, gesprochen ohne Tageszeit. 24 h: digital 0–23, gesprochen mit Tageszeit;
+  unter jeder Analoguhr steht die Tageszeit (Symbol + Wort, z. B. „☀️ am Nachmittag"), denn
+  3:20 und 15:20 sehen am Zifferblatt gleich aus.
+
+### Die Reiter
+- **🥧 Minuten-Kuchen** (freier Sandkasten): vier synchrone, beschriftete Darstellungen — das
+  Kuchen-Modell (Stundenzahl **und** Kuchen mit 12 Stücken à 5 Minuten, Viertel abgesetzt, als
+  *eine* Karte, darunter „3 Stunden und 20 Minuten"), die Analoguhr, die Digitalanzeige und der
+  gesprochene Satz. Nur +5/+15 und −5/−15 (keine Einzelminuten — strukturiert statt zählen);
+  Antippen eines Stücks setzt die Minuten. Bei 60 bündelt der Kuchen zur Stunde,
+  unter 0 wird entbündelt. Tageswechsel nur angedeutet.
+- **👀 Uhr lesen:** eine Uhrzeit in einer Darstellung, Antwort-Chips in einer anderen
+  (8 Aufgaben, sechs Darstellungspaare). Leiter ⭐ volle & halbe Stunde · ⭐⭐ Viertel &
+  5-Minuten-Schritte · ⭐⭐⭐ minutengenau. Ablenker sind fachlich gezielt (halb vier ↔ halb drei,
+  Zeiger vertauscht); nie eine alternative, ebenfalls korrekte Formulierung.
+- **✋ Uhr stellen:** beide Zeiger ziehbar (Stundenzeiger rastet auf volle Stunden, der
+  Minutenzeiger nimmt ihn realistisch mit); Digitalzeit über grosse Tasten schreiben. Auf
+  ⭐/⭐⭐ rastet der Minutenzeiger in 5er-Schritten, auf ⭐⭐⭐ in Minuten. Per Tastatur bedienbar.
+  Kein Verlieren: Abweichungen werden farbig gezeigt und laden zum Korrigieren ein.
+
+### Sprachregeln (Hochdeutsch)
+Gesprochene Form (Stunde h, nächste Stunde h+1):
+
+| Minuten | gesprochen |
+|---|---|
+| :00 | „drei Uhr" |
+| :05 / :10 / :20 | „fünf / zehn / zwanzig nach drei" |
+| :15 | „Viertel nach drei" |
+| :25 | „fünf vor halb vier" |
+| :30 | „halb vier" |
+| :35 | „fünf nach halb vier" |
+| :40 / :50 / :55 | „zwanzig / zehn / fünf vor vier" |
+| :45 | „Viertel vor vier" |
+| andere :01–:29 | „17 Minuten nach drei" |
+| andere :31–:59 | „8 Minuten vor vier" |
+
+**Tageszeit-Grenzen** (24 h), massgebend ist die tatsächliche Uhrzeit, nicht die im Satz genannte
+Stunde („Viertel vor zwölf am Vormittag"): 0–4 Uhr in der Nacht · 5–8 am Morgen · 9–11 am
+Vormittag · 12 am Mittag · 13–17 am Nachmittag · 18–21 am Abend · 22–23 in der Nacht.
+0:00 = „zwölf Uhr in der Nacht".
+
+Stolperstein „halb vier = 3:30": Rückmeldungen greifen ihn gezielt auf („halb vier heisst: die
+halbe Stunde *auf dem Weg zu* vier"). Im 24-h-Schreiben wird die 24-h-Stunde verlangt
+(„Am Nachmittag schreibt man 15").
+
+### Nicht-Ziele
+Zeitspannen/Dauern berechnen, Sekunden, Zeitzonen, Schweizerdeutsche Formen („Viertel ab drei").
 
 ## 8. Gestaltungs-Rahmen (konzeptionell)
 
 - Ruhige, grosszügige, kindgerechte Oberfläche; grosse Bedien-/Klickflächen.
 - **Bedeutungstragende Farben:** Fünferstruktur und Stellenwerte sind farblich kodiert und
-  konsistent; Farbe transportiert Bedeutung, nicht bloss Optik.
+  konsistent; Farbe transportiert Bedeutung, nicht bloss Optik. Uhrzeit: feste Stunden- und
+  Minutenfarbe (siehe 7a).
 - **Hell- und Dunkelmodus**, gut lesbar in beiden.
 - **Barrierearmut als Prinzip:** bedienbar auch ohne Maus; Bewegungsreduktion respektieren.
 - Keine Stress-/Zeitdruckmechaniken; kein „Verlieren".
@@ -131,6 +207,8 @@ die mengenbasierten Übungen (erst 10 sichern, dann 20).
 - **Nichts, was Zählen belohnt oder erzwingt:** keine unstrukturierten Mengen, keine langen
   Einerreihen, keine „eins nach dem anderen"-Abzähl-Logik als Kernmechanik.
 - **Zahlenhaus nicht als Zerlegungshaus** umsetzen (siehe Warnung in 6.3).
+- **Minuten einzeln abzählen** (Striche zählen) statt über Anker (Viertel, halb, 5er-Marken)
+  zu verorten; Stunden-/Minutenanteil, die farblich nicht zuzuordnen sind.
 - Keine reine Belohnungs-Gamification ohne fachlichen Gehalt.
 - Kein Zeitdruck als Kernmechanik (Blitzblick nutzt kurze Anzeige — das ist Anti-Zählen, nicht
   Stress).
@@ -138,4 +216,5 @@ die mengenbasierten Übungen (erst 10 sichern, dann 20).
 ## 10. Umfang
 
 - Mengenbasierte Übungen: Kern **bis 20** (umschaltbar bis 10).
+- Uhrzeit: **12 h** als Start, **24 h** umschaltbar; Minuten bis 59, keine Sekunden, keine Dauern.
 - Zahlenhaus: Stellenwert bis **999** (Einer/Zehner/Hunderter), Tausender nur angedeutet.
