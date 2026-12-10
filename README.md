@@ -53,6 +53,12 @@ Die reine Zeit-Logik (Sprachformen, Tageszeit, Zeigerwinkel) ist getestet:
 node --test tests/*.test.mjs
 ```
 
+Optionaler UI-Smoke-Test über alle Tabs beider Kapitel (braucht Playwright, einmalig `npx -y -p playwright playwright install chromium`):
+
+```
+npx -y -p playwright node tests/ui-smoke.mjs
+```
+
 ## Konzept & Didaktik
 
 Der fachliche Hintergrund — psychologische und didaktische Grundlagen sowie die Anforderungen

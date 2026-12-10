@@ -9,7 +9,7 @@
 <body>
 <style>
   /* ==========================================================================
-     Zahlenraum — didaktische Lern-App (Zahlenraum bis 20)
+     Zahlenraum — didaktische Lern-App (Zahlenraum bis 20, Uhrzeit)
      Leitinstrument: Zwanzigerfeld mit farbiger Fünferstruktur (rot = erste 5,
      blau = zweite 5) — wie der Rechenrahmen. Ziel: rechnen statt zählen.
      ========================================================================== */
@@ -403,7 +403,7 @@
     border:1px solid var(--line-strong); background:var(--card); color:var(--ink); cursor:pointer; box-shadow:var(--shadow); transition:transform .08s; }
   .st-keys button:hover { transform:translateY(-2px); }
   .st-keys button:disabled, .st-field:disabled { opacity:.5; cursor:default; transform:none; }
-  .feedback.st-try { color:var(--ink); max-width:520px; }
+  .feedback.fb-try { color:var(--ink); max-width:520px; }
   .pie-fb { text-align:center; }
   .pie-fb .pie-day { display:block; font-size:1rem; color:var(--muted); margin-top:4px; }
   .pie-flyer { position:fixed; transform-origin:50% 50%; line-height:0;
@@ -879,7 +879,7 @@
   /* =========================================================
      MODUS: BLITZBLICK
      ========================================================= */
-  var flAnswer = 0, flHit = 0, flStreak = 0, flDuration = 900;
+  var flTok = 0, flAnswer = 0, flHit = 0, flStreak = 0, flDuration = 900;
   function flStart(){
     $("fl-q").hidden = true; $("fl-opts").hidden = true; $("fl-fb").textContent = "";
     flAnswer = randInt(1, state.max);
@@ -888,7 +888,9 @@
     buildFrame(fr, flAnswer, state.max, fiveColor, true);
     area.appendChild(fr);
     // kurz zeigen, dann verbergen
+    var tok = flTok;
     window.setTimeout(function(){
+      if(tok !== flTok) return;
       var empty = document.createElement("div");
       buildFrame(empty, 0, state.max, fiveColor, false);
       area.innerHTML = ""; area.appendChild(empty);
@@ -919,7 +921,8 @@
       $("fl-fb").textContent = "Richtig — " + flAnswer + " auf einen Blick!"; $("fl-fb").className="feedback good";
       speak(flAnswer + ", richtig!");
       disablePad("fl-opts");
-      window.setTimeout(function(){ resetFlash(); flStart(); }, 1100);
+      var tok = flTok;
+      window.setTimeout(function(){ if(tok !== flTok) return; resetFlash(); flStart(); }, 1100);
     } else {
       btn.className = "opt wrong"; flStreak = 0; $("fl-streak").textContent = 0;
       $("fl-fb").textContent = "Schau die Fünfer an — probier nochmal."; $("fl-fb").className="feedback bad";
@@ -927,6 +930,7 @@
   }
   function disablePad(id){ Array.prototype.forEach.call($(id).querySelectorAll("button"), function(b){ b.disabled=true; }); }
   function resetFlash(){
+    flTok++;
     $("fl-q").hidden=true; $("fl-opts").hidden=true; $("fl-fb").textContent="";
     $("fl-stagearea").innerHTML = '<button class="btn wood" id="fl-start">Blitz starten ⚡</button>';
     $("fl-start").onclick = flStart;
@@ -1816,7 +1820,7 @@
      nur den Weg dorthin (Token bricht veraltete Schritte ab).
      ========================================================= */
   var PIE = { h:3, m:0, busy:false, tok:0 };
-  var PV = null;                                       // {pie, clock, hour, cake, stage}
+  var PIEV = null;                                       // {pie, clock, hour, cake, stage}
   function pieBuildUI(){
     var pie = pieBuild($("pie-cake"));
     pie.svg.setAttribute("role", "group");             // Kinder sind bedienbare Knöpfe
@@ -1830,7 +1834,7 @@
         if(e.key === "Enter" || e.key === " " || e.key === "Spacebar"){ e.preventDefault(); pieSector(k); }
       });
     });
-    PV = { pie:pie, clock:clockBuild($("pie-clock"), { size:130, dayIcon:true }),
+    PIEV = { pie:pie, clock:clockBuild($("pie-clock"), { size:130, dayIcon:true }),
            hour:$("pie-hour"), cake:$("pie-cake"), stage:$("pie-stage") };
     Array.prototype.forEach.call(document.querySelectorAll("#pie-pad button"), function(b){
       b.onclick = function(){ pieChange(parseInt(b.getAttribute("data-d"), 10)); };
@@ -1838,24 +1842,24 @@
   }
   function pieHourText(h){ return ZRTime.digital(h, 0, state.clock).hh; }
   function pieShow(h, m){
-    PV.hour.textContent = pieHourText(h);
-    PV.pie.set(m);
-    PV.clock.set(h, m);
+    PIEV.hour.textContent = pieHourText(h);
+    PIEV.pie.set(m);
+    PIEV.clock.set(h, m);
     $("pie-digital").innerHTML = timeDigitalHTML(h, m);
     $("pie-spoken").innerHTML = timeSpokenHTML(h, m);
   }
   function pieLock(on){
     PIE.busy = on;
-    PV.stage.classList.toggle("locked", on);
-    var els = Array.prototype.slice.call(document.querySelectorAll("#pie-pad button")).concat(PV.pie.sectors);
+    PIEV.stage.classList.toggle("locked", on);
+    var els = Array.prototype.slice.call(document.querySelectorAll("#pie-pad button")).concat(PIEV.pie.sectors);
     els.forEach(function(el){ if(on) el.setAttribute("aria-disabled", "true"); else el.removeAttribute("aria-disabled"); });
   }
   function pieCleanup(){
     Array.prototype.forEach.call(document.querySelectorAll(".pie-fly"), function(o){ o.remove(); });
-    if(PV){ PV.cake.classList.remove("lift"); PV.hour.classList.remove("pop"); }
+    if(PIEV){ PIEV.cake.classList.remove("lift"); PIEV.hour.classList.remove("pop"); }
   }
   function pieEnter(){
-    if(!PV) pieBuildUI();
+    if(!PIEV) pieBuildUI();
     PIE.tok++; pieCleanup(); pieLock(false);
     $("pie-fb").innerHTML = "";
     pieShow(PIE.h, PIE.m);
@@ -1878,7 +1882,7 @@
     $("pie-fb").innerHTML = main + (day ? '<span class="pie-day">' + day + '</span>' : "");
   }
   function piePop(){
-    PV.hour.classList.remove("pop"); void PV.hour.offsetWidth; PV.hour.classList.add("pop");
+    PIEV.hour.classList.remove("pop"); void PIEV.hour.offsetWidth; PIEV.hour.classList.add("pop");
   }
   // Kuchen kontinuierlich von a nach b füllen/leeren (kein Einzelschritt-Zählen)
   function pieSweep(a, b, alive, cb){
@@ -1888,14 +1892,14 @@
       if(!alive()) return;
       if(t0 === null) t0 = ts;
       var p = Math.min(1, (ts - t0) / ms), e = 1 - Math.pow(1 - p, 2);
-      PV.pie.set(a + (b - a) * e);
-      if(p < 1) window.requestAnimationFrame(step); else { PV.pie.set(b); cb(); }
+      PIEV.pie.set(a + (b - a) * e);
+      if(p < 1) window.requestAnimationFrame(step); else { PIEV.pie.set(b); cb(); }
     }
     window.requestAnimationFrame(step);
   }
   // Voller Kuchen fliegt zwischen Kuchen und Stundenzahl (toHour: Bündeln, sonst Entbündeln)
   function pieFly(toHour, alive, cb){
-    var pr = PV.pie.svg.getBoundingClientRect(), hr = PV.hour.getBoundingClientRect();
+    var pr = PIEV.pie.svg.getBoundingClientRect(), hr = PIEV.hour.getBoundingClientRect();
     var W = pr.width;
     var dx = (hr.left + hr.width/2) - (pr.left + pr.width/2);
     var dy = (hr.top + hr.height/2) - (pr.top + pr.height/2);
@@ -1934,22 +1938,22 @@
     if(r.hourDelta > 0){
       // Bündeln: auffüllen bis 60 → Kuchen hebt sich → fliegt zur Stunde → Stunde +1 → Rest auffüllen
       pieSweep(m0, 60, alive, function(){
-        PV.cake.classList.add("lift"); pieFeedback(main, day);
+        PIEV.cake.classList.add("lift"); pieFeedback(main, day);
         later(420, function(){
           pieFly(true, alive, function(){
-            PV.hour.textContent = pieHourText(r.h); piePop();
+            PIEV.hour.textContent = pieHourText(r.h); piePop();
             later(260, function(){ pieSweep(0, r.m, alive, done); });
           });
-          PV.pie.set(0); PV.cake.classList.remove("lift");
+          PIEV.pie.set(0); PIEV.cake.classList.remove("lift");
         });
       });
     } else {
       // Entbündeln: Minuten wegnehmen bis 0 → Stunde gibt einen vollen Kuchen ab → Rest abziehen
       pieSweep(m0, 0, alive, function(){
-        PV.hour.textContent = pieHourText(r.h); piePop(); pieFeedback(main, day);
+        PIEV.hour.textContent = pieHourText(r.h); piePop(); pieFeedback(main, day);
         pieFly(false, alive, function(){
-          PV.pie.set(60); PV.cake.classList.add("lift");
-          later(380, function(){ PV.cake.classList.remove("lift"); pieSweep(60, r.m, alive, done); });
+          PIEV.pie.set(60); PIEV.cake.classList.add("lift");
+          later(380, function(){ PIEV.cake.classList.remove("lift"); pieSweep(60, r.m, alive, done); });
         });
       });
     }
@@ -2027,7 +2031,7 @@
     });
     var fb = $("rd-fb"); fb.textContent = ""; fb.className = "feedback rd-fb";
     rdShow("rd-next", false);
-    $("rd-next").textContent = (RD.round === RD_ROUNDS - 1) ? "Fertig ✓" : "Weiter →";
+    $("rd-next").textContent = (RD.round === RD_ROUNDS - 1) ? "Zum Ergebnis →" : "Weiter →";
     if(RD.from === "spoken") speak(rdSpokenText(t));
   }
   function rdRightText(t){
@@ -2091,7 +2095,7 @@
       btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
       var tok = RD.tok, rnd = RD.round;
       window.setTimeout(function(){ if(tok === RD.tok && rnd === RD.round) btn.classList.remove("wrong"); }, 700);
-      fb.className = "feedback rd-fb bad";
+      fb.className = "feedback rd-fb fb-try";
       fb.textContent = rdWrongText(RD.target, it);
     }
   }
@@ -2273,7 +2277,7 @@
       b.onclick = function(){ stInput(b.getAttribute("data-k")); };
     });
     document.addEventListener("keydown", function(e){
-      if(state.mode !== "set" || $("st-digital").hidden || ST.done) return;
+      if(state.mode !== "set" || $("st-game").hidden || $("st-digital").hidden || ST.done) return;
       if(e.ctrlKey || e.metaKey || e.altKey) return;
       var inDigital = $("st-digital").contains(document.activeElement);
       var k = e.key;
@@ -2361,7 +2365,7 @@
       var rd = stReadDigital();
       if(rd.msg){
         if(ST.done) return false;
-        fb.className = "feedback rd-fb st-try"; fb.innerHTML = rd.msg;
+        fb.className = "feedback rd-fb fb-try"; fb.innerHTML = rd.msg;
         if(rd.part) $(rd.part === "h" ? "st-hh" : "st-mm").classList.add("st-off");
         return false;
       }
@@ -2384,7 +2388,7 @@
     ST.missed = true; ST.tries++;
     var c = ST.cur;
     var hOk = mode === 24 ? c.h === t.h : (c.h % 12) === (t.h % 12), mOk = c.m === t.m;
-    fb.className = "feedback rd-fb st-try";
+    fb.className = "feedback rd-fb fb-try";
     fb.innerHTML = stWrongText(t, c);
     if(stIsAnalog()){
       var a = ZRTime.angles(t.h, t.m);
@@ -2440,6 +2444,7 @@
   var FIRST_MODE = { num:"num-home", time:"time-home" };
   function setMode(m){
     state.mode = m;
+    flTok++;      // laufende Blitzblick-Timer verwerfen
     Object.keys(MODES).forEach(function(k){
       $(MODES[k].tab).setAttribute("aria-selected", k===m ? "true":"false");
       var p = $(MODES[k].panel);
@@ -2449,9 +2454,9 @@
     if(m==="flash") resetFlash();
     if(m==="house") hsEnter();
     if(m==="line"){ lnBuildTicks(); lnNew(); }
-    if(m==="pie" && typeof pieEnter === "function") pieEnter();
-    if(m==="read" && typeof rdEnter === "function") rdEnter();
-    if(m==="set" && typeof stEnter === "function") stEnter();
+    if(m==="pie") pieEnter();
+    if(m==="read") rdEnter();
+    if(m==="set") stEnter();
   }
   Object.keys(MODES).forEach(function(k){ $(MODES[k].tab).onclick = function(){ setMode(k); }; });
   Array.prototype.forEach.call(document.querySelectorAll(".hs-tile[data-goto]"), function(tile){
