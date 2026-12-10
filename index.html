@@ -2039,20 +2039,38 @@
     if(m % 5 === 0) return "Der lange Zeiger steht bei der " + n + " — das sind " + m + " Minuten.";
     return "Der lange Zeiger steht kurz nach der " + n + " — das sind " + m + " Minuten.";
   }
+  /* Gemeinsame Fehler-Diagnose für „Uhr lesen" und „Uhr stellen" (p = Antwort, t = Ziel).
+     dayAware: Tageshälfte zählt (24-h-Modus, nicht am Zifferblatt). */
+  function timeDiagnose(p, t, dayAware){
+    var h12 = (p.h % 12) === (t.h % 12), mOk = p.m === t.m;
+    var halbM = t.m === 25 || t.m === 30 || t.m === 35;
+    var prev = dayAware ? p.h === (t.h + 23) % 24 : (p.h % 12) === (t.h + 11) % 12;
+    var next = dayAware ? p.h === (t.h + 1) % 24  : (p.h % 12) === (t.h + 1) % 12;
+    return {
+      h12: h12,                                         // Stunde stimmt am Zifferblatt
+      hOk: dayAware ? p.h === t.h : h12,
+      mOk: mOk,
+      dayHalf: dayAware && h12 && p.h !== t.h,          // nur die Tageshälfte falsch (3 statt 15)
+      swapped: !mOk && p.m === (t.h % 12) * 5 && (p.h % 12) === Math.round(t.m / 5) % 12,
+      halbPrev: mOk && halbM && prev,                   // „halb vier" als halb drei gelesen
+      halbNext: mOk && halbM && next,                   // „halb vier" auf vier gestellt
+      vorNext: mOk && t.m > 30 && !halbM && next        // „… vor vier": Stunde schon vier
+    };
+  }
+  var TIME_SWAPPED = "Die Zeiger sind vertauscht: der kurze Zeiger zeigt die Stunde, der lange die Minuten.";
+  function timeHalbText(t){
+    var w = ZRTime.wordHour(t.h + 1, false);
+    return t.m === 30
+      ? "Fast! Halb " + w + " heisst: die halbe Stunde auf dem Weg zu " + w + "."
+      : "Fast! Bei „halb " + w + "“ denk an die halbe Stunde auf dem Weg zu " + w + ".";
+  }
   function rdWrongText(t, p){
-    var sameH = (t.h % 12) === (p.h % 12), sameM = t.m === p.m;
-    var prevH = state.clock === 24 ? p.h === (t.h + 23) % 24 : (p.h % 12) === (t.h + 11) % 12;
-    if(sameH && sameM) return "Stunde und Minuten stimmen — achte auf die Tageszeit.";
-    if(sameM && prevH && (t.m === 25 || t.m === 30 || t.m === 35)){
-      var w = ZRTime.wordHour(t.h + 1, false);
-      return t.m === 30
-        ? "Fast! Halb " + w + " heisst: die halbe Stunde auf dem Weg zu " + w + "."
-        : "Fast! Bei „halb " + w + "“ denk an die halbe Stunde auf dem Weg zu " + w + ".";
-    }
-    if(!sameM && p.m === (t.h % 12) * 5 && (p.h % 12) === Math.round(t.m / 5) % 12)
-      return "Die Zeiger sind vertauscht: der kurze Zeiger zeigt die Stunde, der lange die Minuten.";
-    if(sameH) return "Die Stunde stimmt — schau nochmal auf die Minuten: Wo steht der lange Zeiger?";
-    if(sameM) return "Die Minuten stimmen — schau nochmal auf die Stunde: Wo steht der kurze Zeiger?";
+    var d = timeDiagnose(p, t, state.clock === 24);
+    if(d.h12 && d.mOk) return "Stunde und Minuten stimmen — achte auf die Tageszeit.";
+    if(d.halbPrev) return timeHalbText(t);
+    if(d.swapped) return TIME_SWAPPED;
+    if(d.h12) return "Die Stunde stimmt — schau nochmal auf die Minuten: Wo steht der lange Zeiger?";
+    if(d.mOk) return "Die Minuten stimmen — schau nochmal auf die Stunde: Wo steht der kurze Zeiger?";
     return "Noch nicht ganz. Schau erst auf die Stunde, dann auf die Minuten.";
   }
   function rdPick(btn, it){
@@ -2095,7 +2113,7 @@
      Die Analoguhr zeigt nur 12 Stunden → Analog-Prüfung ohne Tageshälfte.
      ========================================================= */
   var ST = { level:1, target:null, kind:"spoken→analog", cur:{h:0,m:0}, round:0, hits:0,
-             tok:0, tries:0, missed:false, done:false, drag:null, field:"h", hh:"", mm:"" };
+             tries:0, missed:false, done:false, drag:null, pid:null, field:"h", hh:"", mm:"" };
   var ST_ROUNDS = 8;
   var ST_KINDS = ["spoken→analog", "spoken→digital", "analog→digital"];
   var ST_BOUND = false;
@@ -2116,11 +2134,11 @@
       $("st-nextlevel").onclick = function(){ stStart(Math.min(3, ST.level + 1)); };
       stBindDigital();
     }
-    ST.tok++; ST.drag = null;
+    ST.drag = null;
     rdShow("st-levels", true); rdShow("st-game", false); rdShow("st-end", false);
   }
   function stStart(level){
-    ST.level = level; ST.round = 0; ST.hits = 0; ST.tok++;
+    ST.level = level; ST.round = 0; ST.hits = 0;
     rdShow("st-levels", false); rdShow("st-end", false); rdShow("st-game", true);
     stRound();
   }
@@ -2174,6 +2192,7 @@
     svg.addEventListener("pointermove", stPointerMove);
     svg.addEventListener("pointerup", stPointerUp);
     svg.addEventListener("pointercancel", stPointerUp);
+    svg.addEventListener("lostpointercapture", stPointerUp);
     SV = { clk:clk, g:g, hit:hit, ghost:ghost };
     stSync();
   }
@@ -2213,23 +2232,23 @@
     return dh < dm ? "hour" : "min";
   }
   function stPointerDown(e){
-    if(ST.done || !SV) return;
+    if(ST.done || !SV || ST.drag || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
     var p = stPoint(e), hand = stPickHand(p);
     if(!hand) return;
     e.preventDefault();
-    ST.drag = hand;
+    ST.drag = hand; ST.pid = e.pointerId;
     try{ SV.clk.svg.setPointerCapture(e.pointerId); }catch(err){}
     SV.g[hand].classList.add("grab");
     try{ SV.g[hand].focus({ preventScroll:true }); }catch(err){}
     stDragTo(hand, p.deg);
   }
   function stPointerMove(e){
-    if(!ST.drag || ST.done) return;
+    if(!ST.drag || ST.done || e.pointerId !== ST.pid) return;
     e.preventDefault();
     stDragTo(ST.drag, stPoint(e).deg);
   }
   function stPointerUp(e){
-    if(!ST.drag) return;
+    if(!ST.drag || e.pointerId !== ST.pid) return;
     SV.g[ST.drag].classList.remove("grab");
     ST.drag = null;
     try{ SV.clk.svg.releasePointerCapture(e.pointerId); }catch(err){}
@@ -2311,24 +2330,18 @@
   }
   function stWrongText(t, c){
     var analog = stIsAnalog();
-    var hOk = (!analog && state.clock === 24) ? c.h === t.h : (c.h % 12) === (t.h % 12);
-    var mOk = c.m === t.m;
+    var d = timeDiagnose(c, t, !analog && state.clock === 24);   // Zifferblatt kennt keine Tageshälfte
     var next = ZRTime.wordHour(t.h + 1, false), nextUhr = ZRTime.wordHour(t.h + 1, true) + " Uhr";
-    if(!analog && state.clock === 24 && !hOk && (c.h + 12) % 24 === t.h)
+    if(d.dayHalf)
       return stCap(ZRTime.dayPart(t.h).word) + " schreibt man " + t.h + "." +
-             (mOk ? "" : " Schau auch nochmal die " + ST_M + " an.");
-    if(hOk && !mOk) return "Die " + ST_H + " passt, schau nochmal die " + ST_M + " an." +
+             (d.mOk ? "" : " Schau auch nochmal die " + ST_M + " an.");
+    if(d.hOk && !d.mOk) return "Die " + ST_H + " passt, schau nochmal die " + ST_M + " an." +
              (analog ? " Wo muss der lange Zeiger stehen?" : "");
-    if(!hOk && mOk){
-      if((c.h % 12) === (t.h + 1) % 12 && t.m >= 25){
-        if(t.m === 25 || t.m === 30 || t.m === 35)
-          return "Fast! Halb " + next + " heisst: die halbe Stunde auf dem Weg zu " + next + ". Es ist also noch nicht " + nextUhr + ".";
-        return "Fast! Es ist noch nicht " + nextUhr + " — die " + ST_H + " " + next + " kommt erst.";
-      }
+    if(d.halbNext) return timeHalbText(t) + " Es ist also noch nicht " + nextUhr + ".";
+    if(d.vorNext) return "Fast! Es ist noch nicht " + nextUhr + " — die " + ST_H + " " + next + " kommt erst.";
+    if(!d.hOk && d.mOk)
       return "Die " + ST_M + " passen, schau nochmal die " + ST_H + " an." + (analog ? " Wo muss der kurze Zeiger stehen?" : "");
-    }
-    if(analog && c.m === (t.h % 12) * 5 && (c.h % 12) === Math.round(t.m / 5) % 12)
-      return "Die Zeiger sind vertauscht: der kurze Zeiger zeigt die Stunde, der lange die Minuten.";
+    if(analog && d.swapped) return TIME_SWAPPED;
     return analog ? "Noch nicht ganz. Stell zuerst den kurzen Zeiger auf die " + ST_H + ", dann den langen auf die " + ST_M + "."
                   : "Noch nicht ganz. Schreib vorne die " + ST_H + " und hinten die " + ST_M + ".";
   }
