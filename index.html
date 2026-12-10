@@ -29,8 +29,8 @@
     --amber: #E6A32E;   /* Teil B / Ergänzung          */
     --wood:  #C8794A;   /* das Zahlenhaus (Material)   */
     --wood-dark: #A75E33;
-    --hour:   #2F6DB0;  /* Uhrzeit: Stunden (Stundenzeiger) */
-    --minute: #E24B33;  /* Uhrzeit: Minuten (Minutenzeiger) */
+    --hour:   #C2417E;  /* Uhrzeit: Stunden (Stundenzeiger) */
+    --minute: #17899A;  /* Uhrzeit: Minuten (Minutenzeiger) */
 
     --shadow: 0 1px 2px rgba(42,40,51,.06), 0 6px 20px rgba(42,40,51,.08);
     --radius: 18px;
@@ -46,7 +46,7 @@
       --muted:#A79FB0; --line:#37323F; --line-strong:#453F52;
       --red:#F26A52; --blue:#5D99DD; --green:#57B685; --amber:#F0B84E;
       --wood:#CD824F; --wood-dark:#B0673A;
-      --hour:#5D99DD; --minute:#F26A52;
+      --hour:#E0699E; --minute:#3CB4C4;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4);
     }
   }
@@ -55,7 +55,7 @@
     --muted:#6F6878; --line:#E7E0D3; --line-strong:#D8CFBD;
     --red:#E24B33; --blue:#2F6DB0; --green:#3E9E6A; --amber:#E6A32E;
     --wood:#C8794A; --wood-dark:#A75E33;
-    --hour:#2F6DB0; --minute:#E24B33;
+    --hour:#C2417E; --minute:#17899A;
     --shadow: 0 1px 2px rgba(42,40,51,.06), 0 6px 20px rgba(42,40,51,.08);
   }
   :root[data-theme="dark"] {
@@ -63,7 +63,7 @@
     --muted:#A79FB0; --line:#37323F; --line-strong:#453F52;
     --red:#F26A52; --blue:#5D99DD; --green:#57B685; --amber:#F0B84E;
     --wood:#CD824F; --wood-dark:#B0673A;
-    --hour:#5D99DD; --minute:#F26A52;
+    --hour:#E0699E; --minute:#3CB4C4;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.4);
   }
 
@@ -362,9 +362,9 @@
     <section class="panel active" id="p-num-home" role="tabpanel" aria-labelledby="tab-num-home">
       <p class="hint"><b>Willkommen.</b> Zahlen sind keine Zählreihen, sondern Bündel: Fünfer und Zehner. Such dir eine Übung aus.</p>
       <div class="hs-tiles">
-        <button class="hs-tile" data-goto="flash"><span class="tt">⚡ Blitzblick</span><span class="stars" aria-label="1 von 3 Sternen">⭐</span><span class="td">Menge kurz sehen und erkennen.</span></button>
-        <button class="hs-tile" data-goto="house"><span class="tt">🏠 Zahlenhaus</span><span class="stars" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Bündeln: 10 Einer werden 1 Zehner.</span></button>
-        <button class="hs-tile" data-goto="line"><span class="tt">📏 Zahlenstrahl</span><span class="stars" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Zahlen am Strahl finden.</span></button>
+        <button class="hs-tile" data-goto="flash"><span class="tt">⚡ Blitzblick</span><span class="stars" role="img" aria-label="1 von 3 Sternen">⭐</span><span class="td">Menge kurz sehen und erkennen.</span></button>
+        <button class="hs-tile" data-goto="house"><span class="tt">🏠 Zahlenhaus</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Bündeln: 10 Einer werden 1 Zehner.</span></button>
+        <button class="hs-tile" data-goto="line"><span class="tt">📏 Zahlenstrahl</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Zahlen am Strahl finden.</span></button>
       </div>
     </section>
 
@@ -372,9 +372,9 @@
     <section class="panel" id="p-time-home" role="tabpanel" aria-labelledby="tab-time-home" hidden>
       <p class="hint"><b>Willkommen.</b> <span>Die Uhr zählt <span class="c-min">Minuten</span> in Bündeln: 60 <span class="c-min">Minuten</span> sind eine <span class="c-hour">Stunde</span>.</span></p>
       <div class="hs-tiles">
-        <button class="hs-tile" data-goto="pie"><span class="tt">🥧 Minuten-Kuchen</span><span class="stars" aria-label="1 von 3 Sternen">⭐</span><span class="td">Minuten als Stücke einer Stunde.</span></button>
-        <button class="hs-tile" data-goto="read"><span class="tt">👀 Uhr lesen</span><span class="stars" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Die Uhrzeit ablesen.</span></button>
-        <button class="hs-tile" data-goto="set"><span class="tt">✋ Uhr stellen</span><span class="stars" aria-label="3 von 3 Sternen">⭐⭐⭐</span><span class="td">Die Zeiger selbst einstellen.</span></button>
+        <button class="hs-tile" data-goto="pie"><span class="tt">🥧 Minuten-Kuchen</span><span class="stars" role="img" aria-label="1 von 3 Sternen">⭐</span><span class="td">Minuten als Stücke einer Stunde.</span></button>
+        <button class="hs-tile" data-goto="read"><span class="tt">👀 Uhr lesen</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Die Uhrzeit ablesen.</span></button>
+        <button class="hs-tile" data-goto="set"><span class="tt">✋ Uhr stellen</span><span class="stars" role="img" aria-label="3 von 3 Sternen">⭐⭐⭐</span><span class="td">Die Zeiger selbst einstellen.</span></button>
       </div>
     </section>
 
