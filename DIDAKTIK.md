@@ -144,8 +144,9 @@ Minutenzeiger?" und steigert sich: volle/halbe Stunde, Viertel, 5-Minuten-Schrit
   Stundenwort bzw. Minutenzeiger, Kuchen, Minutenzahl, Minutenteil im Satz. Bewusst verschieden
   von Rot/Blau (Fünferstruktur), Grün (richtig) und Holz (Zahlenhaus).
 - **12 h / 24 h:** Schalter statt „bis 10 / bis 20", gleiche Logik (erst 12 h sichern, dann 24 h).
-  12 h: digital 1–12, gesprochen ohne Tageszeit. 24 h: digital 0–23, gesprochen mit Tageszeit
-  und Symbol.
+  12 h: digital 1–12, gesprochen ohne Tageszeit. 24 h: digital 0–23, gesprochen mit Tageszeit;
+  unter jeder Analoguhr steht die Tageszeit (Symbol + Wort, z. B. „☀️ am Nachmittag"), denn
+  3:20 und 15:20 sehen am Zifferblatt gleich aus.
 
 ### Die Reiter
 - **🥧 Minuten-Kuchen** (freier Sandkasten): vier synchrone, beschriftete Darstellungen — das

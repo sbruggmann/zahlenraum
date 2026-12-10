@@ -90,6 +90,16 @@ test('hourFromAngle behält Tageshälfte', () => {
   assert.equal(T.hourFromAngle(95, 14), 15);
   assert.equal(T.hourFromAngle(95, 2), 3);
 });
+test('hourFromAngle über die 12: nächste Stunde, kein 12-h-Sprung', () => {
+  assert.equal(T.hourFromAngle(0, 11), 12);
+  assert.equal(T.hourFromAngle(330, 12), 11);
+  assert.equal(T.hourFromAngle(0, 23), 0);
+  assert.equal(T.hourFromAngle(330, 0), 23);
+  assert.equal(T.hourFromAngle(30, 12), 13);
+  assert.equal(T.hourFromAngle(300, 1), 22);   // zwei Stunden zurück über Mitternacht
+  assert.equal(T.hourFromAngle(0, 0), 0);
+  assert.equal(T.hourFromAngle(180, 3), 6);
+});
 test('same', () => {
   assert.ok(T.same({h:3,m:20},{h:15,m:20},12));
   assert.ok(!T.same({h:3,m:20},{h:15,m:20},24));

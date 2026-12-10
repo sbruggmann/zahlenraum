@@ -74,6 +74,6 @@ Inhalt oder an den Übungen etwas ändert, sollte ihn vorher lesen.
 
 ## Extras
 
-- Deutsche Sprachausgabe (an/aus, standardmässig **aus**), Hell-/Dunkel-Modus, Umschalter „bis 10 / bis 20" (Zahlen) bzw. „12 h / 24 h" (Uhrzeit, Standard 12 h).
+- Deutsche Sprachausgabe (an/aus, standardmässig **aus**), Hell-/Dunkel-Modus, Umschalter „bis 10 / bis 20" (Zahlen) bzw. „12 h / 24 h" (Uhrzeit, Standard 12 h; bei 24 h steht die Tageszeit unter jeder Analoguhr).
 - Barrierearm: Tastaturbedienung, sichtbarer Fokus, `prefers-reduced-motion` wird respektiert.
 - Ein Abschnitt „Für Eltern & Lehrpersonen" erklärt den didaktischen Hintergrund.

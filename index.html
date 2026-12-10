@@ -120,6 +120,18 @@
   nav#tabs-time button[aria-selected="true"]::after {
     background:linear-gradient(90deg,var(--hour) 0 50%, var(--minute) 50% 100%);
   }
+  /* Handy: Reiter bleiben EINE Zeile (sonst sitzt der letzte Reiter am Panel und wirkt gewählt).
+     Kleinere Polster/Schrift; falls es doch nicht reicht, waagrecht wischen statt umbrechen.
+     padding-bottom + negativer Rand: der aktive Reiter (top:1px) wird vom Überlauf nicht abgeschnitten. */
+  @media (max-width:480px){
+    nav.tabs { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; gap:4px; scrollbar-width:none;
+      padding-bottom:1px; margin-bottom:-1px; }
+    nav.tabs::-webkit-scrollbar { display:none; }
+    nav.tabs button { flex:0 0 auto; padding:8px 8px; font-size:.84rem; gap:4px; white-space:nowrap; }
+    nav.tabs button .emo { font-size:.9rem; }
+    nav.tabs button[aria-selected="true"]::after { left:8px; right:8px; }
+  }
+  @media (max-width:420px){ nav.tabs button .emo { display:none; } }   /* 360–420 px: Wörter reichen */
 
   .stage {
     background:var(--card); border:1px solid var(--line-strong); border-radius:0 var(--radius) var(--radius) var(--radius);
@@ -275,6 +287,7 @@
 
   /* ---------- Zahlenhaus: Spiele ---------- */
   .hs-modeseg { margin:0 auto 4px; }
+  #rd-levels, #st-levels { width:100%; }              /* sonst schrumpft die Kachelwahl in .center auf Inhalt → Überlauf am Handy */
   .hs-tiles { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
     width:100%; max-width:640px; margin:14px auto 0; }
   .hs-tile { text-align:left; cursor:pointer; border:1px solid var(--line-strong); background:var(--card);
@@ -323,7 +336,7 @@
   .marker .cap { transform:none; margin-top:8px; font-family:var(--font-display); font-weight:800; color:var(--wood); }
 
   /* ---------- Uhrzeit: Analoguhr & Minuten-Kuchen ---------- */
-  .clk-wrap { position:relative; display:inline-block; line-height:0; }
+  .clk-wrap { position:relative; display:inline-flex; flex-direction:column; align-items:center; line-height:0; }
   .clk-wrap svg { display:block; }
   .clk-face { fill:var(--card); stroke:var(--line-strong); stroke-width:3; }
   .clk-tick { stroke:var(--muted); stroke-width:1; stroke-linecap:round; }
@@ -334,7 +347,11 @@
   .clk-hour { stroke:var(--hour); stroke-width:7; stroke-linecap:round; }
   .clk-min  { stroke:var(--minute); stroke-width:4; stroke-linecap:round; }
   .clk-pin  { fill:var(--ink); }
-  .clk-day  { position:absolute; top:2px; right:-2px; font-size:1.5rem; line-height:1; }
+  /* Tageszeit unter der Uhr (nur 24 h): 3:20 und 15:20 sehen am Zifferblatt gleich aus */
+  .clk-daycap { display:block; margin-top:6px; color:var(--muted); font-size:.9rem; font-weight:700;
+     line-height:1.25; white-space:nowrap; text-align:center; }
+  .clk-daycap[hidden] { display:none; }
+  .rd-opts .clk-daycap { font-size:.78rem; margin-top:3px; }
   /* Kuchen: leere Stücke nur gestrichelt umrissen, volle Stücke in Minutenfarbe mit feiner Schnittkante */
   .pie-svg .sec { cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
   .pie-svg .sec:focus { outline:none; }
@@ -576,7 +593,7 @@
             <button class="btn ghost rd-small" id="rd-levelbtn">Level wählen</button>
           </div>
           <div class="rd-prompt" id="rd-prompt"></div>
-          <button class="btn ghost rd-small" id="rd-speak" aria-label="Nochmal vorlesen" hidden>🔊 Nochmal hören</button>
+          <button class="btn ghost rd-small" id="rd-speak" aria-label="Nochmal hören" hidden><span aria-hidden="true">🔊</span> Nochmal hören</button>
           <div class="q" id="rd-q"></div>
           <div class="rd-opts" id="rd-opts"></div>
           <div class="feedback rd-fb" id="rd-fb" aria-live="polite"></div>
@@ -609,7 +626,7 @@
             <button class="btn ghost rd-small" id="st-levelbtn">Level wählen</button>
           </div>
           <div class="rd-prompt" id="st-prompt"></div>
-          <button class="btn ghost rd-small" id="st-speak" aria-label="Nochmal vorlesen" hidden>🔊 Nochmal hören</button>
+          <button class="btn ghost rd-small" id="st-speak" aria-label="Nochmal hören" hidden><span aria-hidden="true">🔊</span> Nochmal hören</button>
           <div class="q" id="st-q"></div>
           <div class="st-analog" id="st-analog" hidden></div>
           <div class="st-digital" id="st-digital" hidden>
@@ -823,9 +840,12 @@
     return { h: mod(nh, 24), m: nm };
   }
 
+  // Stundenzeiger auf Winkel: die Stunde, die der bisherigen am nächsten liegt
+  // (über die 12 gezogen: 11 → 12, 12 → 11, 23 → 0, 0 → 23 — kein Sprung um 12 h)
   function hourFromAngle(angleDeg, h){
     var i = Math.round(mod(angleDeg, 360) / 30) % 12;
-    return (h >= 12 ? 12 : 0) + i;
+    var d = mod(i - mod(h, 12) + 6, 12) - 6;
+    return mod(h + d, 24);
   }
 
   function same(a, b, mode){
@@ -878,8 +898,9 @@
   var state = { max: 20, sound: false, mode: "start", chapter: null, clock: 12 };   // Vorlesen standardmässig aus
 
   /* ---------- Sprachausgabe ---------- */
-  function speak(text){
-    if(!state.sound || !("speechSynthesis" in window)) return;
+  // force: ausdrücklicher Tipp auf „Nochmal hören" spricht auch bei ausgeschaltetem Vorlesen
+  function speak(text, force){
+    if((!state.sound && !force) || !("speechSynthesis" in window)) return;
     try{
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
@@ -1787,10 +1808,11 @@
     var hourHand = svgEl("line", { "class":"clk-hour", x1:100, y1:100, x2:100, y2:52 }, svg);
     var minHand  = svgEl("line", { "class":"clk-min",  x1:100, y1:100, x2:100, y2:24 }, svg);
     svgEl("circle", { "class":"clk-pin", cx:100, cy:100, r:5 }, svg);
+    // dayIcon: im 24-h-Modus Tageszeit als Zeile unter der Uhr (Symbol + Wort), im 12-h-Modus nichts
     var dayEl = null;
     if(opts.dayIcon){
-      dayEl = document.createElement("span"); dayEl.className = "clk-day";
-      dayEl.setAttribute("aria-hidden", "true"); dayEl.hidden = true;
+      dayEl = document.createElement("span"); dayEl.className = "clk-daycap";
+      dayEl.hidden = true;
       wrap.appendChild(dayEl);
     }
     container.appendChild(wrap);
@@ -1800,8 +1822,11 @@
       hourHand.setAttribute("transform", "rotate(" + a.hour + " 100 100)");
       minHand.setAttribute("transform", "rotate(" + a.minute + " 100 100)");
       if(dayEl){
-        if(state.clock === 24){ dayEl.textContent = ZRTime.dayPart(h).icon; dayEl.hidden = false; }
-        else { dayEl.textContent = ""; dayEl.hidden = true; }
+        if(state.clock === 24){
+          var dp = ZRTime.dayPart(h);
+          dayEl.innerHTML = '<span aria-hidden="true">' + dp.icon + '</span> ' + dp.word;
+          dayEl.hidden = false;
+        } else { dayEl.textContent = ""; dayEl.hidden = true; }
       }
     };
     return clk;
@@ -1859,7 +1884,7 @@
 
   /* ---------- Ziehbare Analoguhr (Uhr stellen + Minuten-Kuchen) ----------
      Macht beide Zeiger einer clockBuild-Uhr ziehbar (Pointer) und per Pfeiltasten
-     bedienbar. Der Minutenzeiger nimmt die Stunde über die 12 mit (ZRTime.dragMinute),
+     bedienbar. Der Minutenzeiger nimmt beim Ziehen die Stunde über die 12 mit (ZRTime.dragMinute; nicht beim blossen Antippen),
      der Stundenzeiger rastet auf volle Stunden ein, die Minuten bleiben.
      cfg: get()->{h,m}, set(h,m,hand), snap()->5|1, disabled()->bool, mode()->12|24,
           onEnter() (optional), onRelease() (optional, nach Ziehen oder Taste). */
@@ -1879,7 +1904,9 @@
       g[k].addEventListener("keydown", function(e){ onKey(k, e); });
     });
     svg.appendChild(pin);                                     // Achse wieder obenauf
+    // Ziehen darf die Seite nicht scrollen/markieren (sonst pointercancel mitten im Zug)
     svg.style.touchAction = "none";
+    svg.style.userSelect = "none"; svg.style.webkitUserSelect = "none";
 
     function sync(){
       var c = cfg.get();
@@ -1892,9 +1919,14 @@
       g.hour.setAttribute("aria-valuetext", txt);
       g.min.setAttribute("aria-valuetext", txt);
     }
-    function dragTo(hand, deg){
+    // jump: erster Sprung beim Antippen — nur die Minute setzen, die Stunde NICHT mitnehmen
+    // (Tippen auf die 9 um 3:00 gibt 3:45, nicht 2:45). Mitnehmen nur beim Weiterziehen.
+    function dragTo(hand, deg, jump){
       var c = cfg.get(), n;
-      if(hand === "min") n = ZRTime.dragMinute(c.h, c.m, deg, cfg.snap());
+      if(hand === "min"){
+        n = ZRTime.dragMinute(c.h, c.m, deg, cfg.snap());
+        if(jump) n = { h:c.h, m:n.m };
+      }
       else n = { h:ZRTime.hourFromAngle(deg - c.m * 0.5, c.h), m:c.m };   // Stundenzeiger steht um m/2 Grad weiter
       if(n.h !== c.h || n.m !== c.m) cfg.set(n.h, n.m, hand);
     }
@@ -1922,7 +1954,7 @@
       try{ svg.setPointerCapture(e.pointerId); }catch(err){}
       g[hand].classList.add("grab");
       try{ g[hand].focus({ preventScroll:true }); }catch(err){}
-      dragTo(hand, p.deg);
+      dragTo(hand, p.deg, true);
     });
     svg.addEventListener("pointermove", function(e){
       if(!drag || cfg.disabled() || e.pointerId !== pid) return;
@@ -2162,7 +2194,7 @@
       });
       $("rd-levelbtn").onclick = rdEnter;
       $("rd-next").onclick = rdNext;
-      $("rd-speak").onclick = function(){ if(RD.target) speak(rdSpokenText(RD.target)); };
+      $("rd-speak").onclick = function(){ if(RD.target) speak(rdSpokenText(RD.target), true); };
       $("rd-again").onclick = function(){ rdStart(RD.level); };
       $("rd-nextlevel").onclick = function(){ rdStart(Math.min(3, RD.level + 1)); };
     }
@@ -2253,7 +2285,9 @@
   }
   function rdWrongText(t, p){
     var d = timeDiagnose(p, t, state.clock === 24);
-    if(d.h12 && d.mOk) return "Stunde und Minuten stimmen — achte auf die Tageszeit.";
+    if(d.h12 && d.mOk) return (RD.from === "analog" || RD.to === "analog")
+      ? "Stunde und Minuten stimmen — schau auf die Tageszeit unter der Uhr."
+      : "Stunde und Minuten stimmen — achte auf die Tageszeit.";
     if(d.halbPrev) return timeHalbText(t);
     if(d.swapped) return TIME_SWAPPED;
     if(d.h12) return "Die Stunde stimmt — schau nochmal auf die Minuten: Wo steht der lange Zeiger?";
@@ -2316,7 +2350,7 @@
       $("st-levelbtn").onclick = stEnter;
       $("st-check").onclick = function(){ stCheck(); };
       $("st-next").onclick = stNext;
-      $("st-speak").onclick = function(){ if(ST.target) speak(rdSpokenText(ST.target)); };
+      $("st-speak").onclick = function(){ if(ST.target) speak(rdSpokenText(ST.target), true); };
       $("st-again").onclick = function(){ stStart(ST.level); };
       $("st-nextlevel").onclick = function(){ stStart(Math.min(3, ST.level + 1)); };
       stBindDigital();
@@ -2460,6 +2494,7 @@
     var h = parseInt(ST.hh, 10), m = parseInt(ST.mm, 10);
     if(state.clock === 12 && (h < 1 || h > 12)) return { msg:"Auf der Uhr gibt es die Stunden 1 bis 12.", part:"h" };
     if(state.clock === 24 && h > 23) return { msg:"Ein Tag hat die Stunden 0 bis 23.", part:"h" };
+    if(ST.mm.length < 2) return { msg:"Minuten schreibt man immer mit zwei Ziffern, z. B. 05.", part:"m" };
     if(m > 59) return { msg:"Die Minuten gehen bis 59 — bei 60 ist schon eine ganze Stunde voll.", part:"m" };
     return { cur:{ h:h, m:m } };
   }
