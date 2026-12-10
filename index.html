@@ -342,6 +342,7 @@
   .pie-pair { display:flex; gap:clamp(6px,2vw,14px); align-items:center; }
   .pie-and { color:var(--muted); font-weight:700; font-family:var(--font-display); font-size:1.05rem; padding-bottom:1.4em; }
   .pie-col { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .pie-hhead { display:flex; align-items:center; gap:2px; }   /* − Stunde + wie im Zahlenhaus */
   .pie-sum { font-family:var(--font-display); font-weight:700; font-size:1.05rem; }
   @media (max-width:640px){ .pie-stage { grid-template-columns:1fr; } }
   .pie-hour { font-family:var(--font-display); font-weight:800; font-size:clamp(4rem,17vw,6.5rem); line-height:1;
@@ -499,7 +500,11 @@
             <div class="pie-label">Kuchen</div>
             <div class="pie-pair">
               <div class="pie-col">
-                <div class="pie-hour c-hour" id="pie-hour">3</div>
+                <div class="pie-hhead">
+                  <button class="pv-step" type="button" data-hd="-1" aria-label="eine Stunde weniger">−</button>
+                  <div class="pie-hour c-hour" id="pie-hour">3</div>
+                  <button class="pv-step" type="button" data-hd="1" aria-label="eine Stunde mehr">+</button>
+                </div>
                 <div class="pie-cap c-hour">Stunden</div>
               </div>
               <div class="pie-and" aria-hidden="true">und</div>
@@ -515,12 +520,12 @@
             <div id="pie-clock"></div>
           </div>
           <div class="pie-card">
-            <div class="pie-label">Digital</div>
-            <div class="pie-digital" id="pie-digital"></div>
-          </div>
-          <div class="pie-card">
             <div class="pie-label">Gesprochen</div>
             <div class="pie-spoken" id="pie-spoken"></div>
+          </div>
+          <div class="pie-card">
+            <div class="pie-label">Digital</div>
+            <div class="pie-digital" id="pie-digital"></div>
           </div>
         </div>
         <div class="pie-pad" id="pie-pad">
@@ -1856,6 +1861,19 @@
     Array.prototype.forEach.call(document.querySelectorAll("#pie-pad button"), function(b){
       b.onclick = function(){ pieChange(parseInt(b.getAttribute("data-d"), 10)); };
     });
+    Array.prototype.forEach.call(document.querySelectorAll("#p-pie [data-hd]"), function(b){
+      b.onclick = function(){ pieHourStep(parseInt(b.getAttribute("data-hd"), 10)); };
+    });
+  }
+  // Stunde direkt ±1 (Minuten bleiben) — wie + / − über dem Zahlenhaus
+  function pieHourStep(d){
+    if(PIE.busy || isNaN(d)) return;
+    var h0 = PIE.h, h = (h0 + d + 24) % 24;
+    PIE.h = h;
+    pieShow(h, PIE.m); piePop();
+    var day = pieDayHint(h0, { h:h, hourDelta:d });
+    $("pie-fb").innerHTML = day ? '<span class="pie-day">' + day + '</span>' : "";
+    pieSpeak();
   }
   function pieHourText(h){ return ZRTime.digital(h, 0, state.clock).hh; }
   function pieShow(h, m){
@@ -1871,7 +1889,7 @@
   function pieLock(on){
     PIE.busy = on;
     PIEV.stage.classList.toggle("locked", on);
-    var els = Array.prototype.slice.call(document.querySelectorAll("#pie-pad button")).concat(PIEV.pie.sectors);
+    var els = Array.prototype.slice.call(document.querySelectorAll("#pie-pad button, #p-pie [data-hd]")).concat(PIEV.pie.sectors);
     els.forEach(function(el){ if(on) el.setAttribute("aria-disabled", "true"); else el.removeAttribute("aria-disabled"); });
   }
   function pieCleanup(){
