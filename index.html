@@ -369,6 +369,41 @@
   .rd-opts .opt.right .c-hour, .rd-opts .opt.right .c-min,
   .rd-opts .opt.wrong .c-hour, .rd-opts .opt.wrong .c-min { color:inherit; }
   .rd-endbtns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  /* Uhr stellen */
+  .st-analog { line-height:0; }
+  .st-analog svg { width:min(260px,74vw); height:auto; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .st-hand { cursor:grab; outline:none; }
+  .st-hand.grab { cursor:grabbing; }
+  .st-hit { stroke:var(--hour); stroke-opacity:0; stroke-linecap:round; pointer-events:stroke; transition:stroke-opacity .15s; }
+  .st-hand.min .st-hit { stroke:var(--minute); }
+  .st-hand:focus-visible { outline:none; }               /* Fokus = Halo in Zeigerfarbe */
+  .st-hand:focus-visible .st-hit, .st-hand.grab .st-hit { stroke-opacity:.3; }
+  .st-hand.st-off .st-hit { stroke-opacity:.35; animation:stpulse 1s ease 2; }
+  @keyframes stpulse { 50% { stroke-opacity:.08; } }
+  .st-ghost { stroke-linecap:round; opacity:.32; stroke-dasharray:6 6; pointer-events:none; }
+  .st-ghost.hour { stroke:var(--hour); stroke-width:7; }
+  .st-ghost.min  { stroke:var(--minute); stroke-width:4; }
+  .st-analog .clk-pin { pointer-events:none; }
+  .st-digital { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .st-fields { display:flex; align-items:center; gap:6px; font-family:var(--font-display); font-weight:800; }
+  .st-field { font:inherit; font-size:clamp(2.4rem,11vw,3.2rem); font-variant-numeric:tabular-nums; line-height:1;
+    min-width:2.1em; min-height:1.5em; padding:4px 6px; border-radius:14px; cursor:pointer;
+    border:2px dashed var(--line-strong); background:var(--card); }
+  .st-field.hour { color:var(--hour); }
+  .st-field.min  { color:var(--minute); }
+  .st-field .ph { color:var(--muted); opacity:.6; }
+  .st-field[aria-pressed="true"].hour { border:3px solid var(--hour); }
+  .st-field[aria-pressed="true"].min  { border:3px solid var(--minute); }
+  .st-field.st-off.hour { box-shadow:0 0 0 5px color-mix(in srgb, var(--hour) 35%, transparent); animation:shake .35s; }
+  .st-field.st-off.min  { box-shadow:0 0 0 5px color-mix(in srgb, var(--minute) 35%, transparent); animation:shake .35s; }
+  .st-colon { font-size:clamp(2.2rem,10vw,3rem); }
+  .st-uhr { font-size:1.3rem; margin-left:4px; }
+  .st-keys { display:grid; grid-template-columns:repeat(3,64px); gap:9px; justify-content:center; }
+  .st-keys button { font-family:var(--font-display); font-weight:800; font-size:1.4rem; min-height:56px; border-radius:14px;
+    border:1px solid var(--line-strong); background:var(--card); color:var(--ink); cursor:pointer; box-shadow:var(--shadow); transition:transform .08s; }
+  .st-keys button:hover { transform:translateY(-2px); }
+  .st-keys button:disabled, .st-field:disabled { opacity:.5; cursor:default; transform:none; }
+  .feedback.st-try { color:var(--ink); max-width:520px; }
   .pie-fb { text-align:center; }
   .pie-fb .pie-day { display:block; font-size:1rem; color:var(--muted); margin-top:4px; }
   .pie-flyer { position:fixed; transform-origin:50% 50%; line-height:0;
@@ -516,7 +551,50 @@
 
     <!-- UHR STELLEN -->
     <section class="panel" id="p-set" role="tabpanel" aria-labelledby="tab-set" hidden>
-      <p class="hint">Kommt gleich.</p>
+      <p class="hint"><b>Uhr stellen.</b> Du hörst oder siehst eine Uhrzeit — stell sie mit den Zeigern ein oder schreib sie auf. Erst die Stunde, dann die Minuten; zähle nicht Strich für Strich.</p>
+      <div class="center">
+        <div id="st-levels">
+          <div class="hs-tiles">
+            <button class="hs-tile" data-level="1"><span class="tt">Volle &amp; halbe Stunde</span><span class="stars" role="img" aria-label="1 von 3 Sternen">⭐</span><span class="td">Minutenzeiger oben oder unten.</span></button>
+            <button class="hs-tile" data-level="2"><span class="tt">Viertel &amp; 5 Minuten</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Der lange Zeiger springt in Fünferschritten.</span></button>
+            <button class="hs-tile" data-level="3"><span class="tt">Jede Minute</span><span class="stars" role="img" aria-label="3 von 3 Sternen">⭐⭐⭐</span><span class="td">Der lange Zeiger hält bei jeder Minute.</span></button>
+          </div>
+        </div>
+        <div id="st-game" class="rd-game" hidden>
+          <div class="hs-gamebar">
+            <span class="hs-progress" id="st-progress" aria-live="polite"></span>
+            <button class="btn ghost rd-small" id="st-levelbtn">Level wählen</button>
+          </div>
+          <div class="rd-prompt" id="st-prompt"></div>
+          <button class="btn ghost rd-small" id="st-speak" aria-label="Nochmal vorlesen" hidden>🔊 Nochmal hören</button>
+          <div class="q" id="st-q"></div>
+          <div class="st-analog" id="st-analog" hidden></div>
+          <div class="st-digital" id="st-digital" hidden>
+            <div class="st-fields">
+              <button type="button" class="st-field hour" id="st-hh" data-f="h"></button>
+              <span class="st-colon" aria-hidden="true">:</span>
+              <button type="button" class="st-field min" id="st-mm" data-f="m"></button>
+              <span class="st-uhr">Uhr</span>
+            </div>
+            <div class="st-keys" id="st-keys">
+              <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+              <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+              <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+              <button type="button" data-k="del" aria-label="Löschen">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="sw" aria-label="Feld wechseln: Stunde oder Minuten">⇄</button>
+            </div>
+          </div>
+          <div class="feedback rd-fb" id="st-fb" aria-live="polite"></div>
+          <button class="btn wood" id="st-check">Fertig ✓</button>
+          <button class="btn wood" id="st-next" hidden>Weiter →</button>
+        </div>
+        <div id="st-end" class="rd-end" hidden>
+          <div class="q" id="st-endtext"></div>
+          <div class="rd-endbtns">
+            <button class="btn wood" id="st-again">Nochmal</button>
+            <button class="btn ghost" id="st-nextlevel">Nächstes Level</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- BLITZBLICK -->
@@ -2008,6 +2086,329 @@
       $("rd-again").focus();
     } else rdRound();
   }
+
+  /* =========================================================
+     REITER: UHR STELLEN (Spiel)
+     Zustand ST. Vorgabe in einer Darstellung, Antwort in einer anderen:
+     gesprochen → Analoguhr stellen, gesprochen → digital schreiben,
+     Analoguhr → digital schreiben. Kein Verlieren; Zähler nur „auf Anhieb".
+     Die Analoguhr zeigt nur 12 Stunden → Analog-Prüfung ohne Tageshälfte.
+     ========================================================= */
+  var ST = { level:1, target:null, kind:"spoken→analog", cur:{h:0,m:0}, round:0, hits:0,
+             tok:0, tries:0, missed:false, done:false, drag:null, field:"h", hh:"", mm:"" };
+  var ST_ROUNDS = 8;
+  var ST_KINDS = ["spoken→analog", "spoken→digital", "analog→digital"];
+  var ST_BOUND = false;
+  var SV = null;                                        // {clk, g:{hour,min}, hit:{hour,min}, ghost:{hour,min}}
+  function stIsAnalog(){ return ST.kind === "spoken→analog"; }
+  function stSnap(){ return ST.level < 3 ? 5 : 1; }
+  function stEnter(){
+    if(!ST_BOUND){
+      ST_BOUND = true;
+      Array.prototype.forEach.call(document.querySelectorAll("#p-set .hs-tile[data-level]"), function(tile){
+        tile.onclick = function(){ stStart(parseInt(tile.getAttribute("data-level"), 10)); };
+      });
+      $("st-levelbtn").onclick = stEnter;
+      $("st-check").onclick = function(){ stCheck(); };
+      $("st-next").onclick = stNext;
+      $("st-speak").onclick = function(){ if(ST.target) speak(rdSpokenText(ST.target)); };
+      $("st-again").onclick = function(){ stStart(ST.level); };
+      $("st-nextlevel").onclick = function(){ stStart(Math.min(3, ST.level + 1)); };
+      stBindDigital();
+    }
+    ST.tok++; ST.drag = null;
+    rdShow("st-levels", true); rdShow("st-game", false); rdShow("st-end", false);
+  }
+  function stStart(level){
+    ST.level = level; ST.round = 0; ST.hits = 0; ST.tok++;
+    rdShow("st-levels", false); rdShow("st-end", false); rdShow("st-game", true);
+    stRound();
+  }
+  function stRound(){
+    ST.kind = ST_KINDS[ST.round % ST_KINDS.length];
+    ST.target = ZRTime.randomTime(ST.level, state.clock);
+    ST.tries = 0; ST.missed = false; ST.done = false; ST.drag = null;
+    var t = ST.target;
+    $("st-progress").textContent = "Aufgabe " + (ST.round + 1) + " von " + ST_ROUNDS;
+    var pr = $("st-prompt"); pr.innerHTML = "";
+    var fromAnalog = ST.kind === "analog→digital";
+    if(fromAnalog){ var c = clockBuild(pr, { size:200, dayIcon:true }); c.set(t.h, t.m); }
+    else pr.innerHTML = "<span>" + timeSpokenHTML(t.h, t.m) + "</span>";
+    rdShow("st-speak", !fromAnalog);
+    $("st-q").textContent = stIsAnalog() ? "Stell die Uhr." : "Schreib die Uhrzeit.";
+    // Analog: Startzeit volle Stunde in derselben Tageshälfte, aber nicht die Zielstunde
+    var i = Math.floor(Math.random() * 11); if(i >= t.h % 12) i++;
+    ST.cur = { h:(t.h >= 12 ? 12 : 0) + i, m:0 };
+    ST.hh = ""; ST.mm = ""; ST.field = "h";
+    rdShow("st-analog", stIsAnalog()); rdShow("st-digital", !stIsAnalog());
+    if(stIsAnalog()) stBuildAnalog(); else stDigitalRender();
+    stLock(false);
+    var fb = $("st-fb"); fb.innerHTML = ""; fb.className = "feedback rd-fb";
+    rdShow("st-check", true); rdShow("st-next", false);
+    $("st-next").textContent = (ST.round === ST_ROUNDS - 1) ? "Zum Ergebnis →" : "Weiter →";
+    if(!fromAnalog) speak(rdSpokenText(t));
+  }
+
+  /* ---- Analoguhr stellen: Zeiger ziehen (Pointer) und Pfeiltasten ---- */
+  function stBuildAnalog(){
+    var box = $("st-analog");
+    var clk = clockBuild(box, { size:260 });
+    var svg = clk.svg;
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", "Uhr zum Stellen");
+    var pin = svg.querySelector(".clk-pin");
+    Array.prototype.forEach.call(svg.querySelectorAll(".clk-num"), function(n){ n.setAttribute("aria-hidden", "true"); });
+    var ghost = {}, g = {}, hit = {};
+    [["hour", clk.hourHand, 50, 30, "Stundenzeiger (kurz)", 1, 12],
+     ["min",  clk.minHand,  22, 24, "Minutenzeiger (lang)", 0, 59]].forEach(function(d){
+      var k = d[0];
+      ghost[k] = svgEl("line", { "class":"st-ghost " + k, x1:100, y1:100, x2:100, y2:d[2] + 2, visibility:"hidden" }, svg);
+      g[k] = svgEl("g", { "class":"st-hand " + k, tabindex:"0", role:"slider", "aria-label":d[4],
+                         "aria-valuemin":d[5], "aria-valuemax":d[6] }, svg);
+      hit[k] = svgEl("line", { "class":"st-hit", x1:100, y1:100, x2:100, y2:d[2] - 6, "stroke-width":d[3] }, g[k]);
+      g[k].appendChild(d[1]);
+      g[k].addEventListener("keydown", function(e){ stKey(k, e); });
+    });
+    svg.appendChild(pin);                                     // Achse wieder obenauf
+    svg.addEventListener("pointerdown", stPointerDown);
+    svg.addEventListener("pointermove", stPointerMove);
+    svg.addEventListener("pointerup", stPointerUp);
+    svg.addEventListener("pointercancel", stPointerUp);
+    SV = { clk:clk, g:g, hit:hit, ghost:ghost };
+    stSync();
+  }
+  function stSync(){
+    if(!SV || !stIsAnalog()) return;
+    var c = ST.cur;
+    SV.clk.set(c.h, c.m);
+    SV.hit.hour.setAttribute("transform", SV.clk.hourHand.getAttribute("transform"));
+    SV.hit.min.setAttribute("transform", SV.clk.minHand.getAttribute("transform"));
+    var txt = ZRTime.spoken(c.h, c.m, 12);
+    SV.g.hour.setAttribute("aria-valuenow", (c.h % 12) || 12);
+    SV.g.min.setAttribute("aria-valuenow", c.m);
+    SV.g.hour.setAttribute("aria-valuetext", txt);
+    SV.g.min.setAttribute("aria-valuetext", txt);
+    SV.g.hour.classList.remove("st-off"); SV.g.min.classList.remove("st-off");
+  }
+  function stSetCur(h, m){ ST.cur = { h:h, m:m }; stSync(); }
+  function stDragTo(hand, deg){
+    var c = ST.cur;
+    if(hand === "min") ST.cur = ZRTime.dragMinute(c.h, c.m, deg, stSnap());
+    else ST.cur = { h:ZRTime.hourFromAngle(deg - c.m * 0.5, c.h), m:c.m };   // Stundenzeiger steht um m/2 Grad weiter
+    stSync();
+  }
+  function stPoint(e){
+    var r = SV.clk.svg.getBoundingClientRect();
+    var x = (e.clientX - r.left) * 200 / r.width - 100, y = (e.clientY - r.top) * 200 / r.height - 100;
+    var deg = Math.atan2(x, -y) * 180 / Math.PI;
+    return { r:Math.sqrt(x*x + y*y), deg:(deg + 360) % 360 };
+  }
+  function stAngDist(a, b){ var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+  function stPickHand(p){
+    if(p.r < 8 || p.r > 100) return null;
+    var a = ZRTime.angles(ST.cur.h, ST.cur.m);
+    var dh = stAngDist(p.deg, a.hour), dm = stAngDist(p.deg, a.minute);
+    if(dh < 35 && dm < 35 && stAngDist(a.hour, a.minute) < 30) return p.r < 54 ? "hour" : "min";
+    if(Math.min(dh, dm) >= 35) return null;
+    return dh < dm ? "hour" : "min";
+  }
+  function stPointerDown(e){
+    if(ST.done || !SV) return;
+    var p = stPoint(e), hand = stPickHand(p);
+    if(!hand) return;
+    e.preventDefault();
+    ST.drag = hand;
+    try{ SV.clk.svg.setPointerCapture(e.pointerId); }catch(err){}
+    SV.g[hand].classList.add("grab");
+    try{ SV.g[hand].focus({ preventScroll:true }); }catch(err){}
+    stDragTo(hand, p.deg);
+  }
+  function stPointerMove(e){
+    if(!ST.drag || ST.done) return;
+    e.preventDefault();
+    stDragTo(ST.drag, stPoint(e).deg);
+  }
+  function stPointerUp(e){
+    if(!ST.drag) return;
+    SV.g[ST.drag].classList.remove("grab");
+    ST.drag = null;
+    try{ SV.clk.svg.releasePointerCapture(e.pointerId); }catch(err){}
+  }
+  function stKey(hand, e){
+    if(e.key === "Enter"){ e.preventDefault(); stCheck(); return; }
+    var dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowDown") ? -1 : 0;
+    if(!dir) return;
+    e.preventDefault();
+    if(ST.done) return;
+    var step = hand === "min" ? stSnap() : 60;
+    var r = ZRTime.add(ST.cur.h, ST.cur.m, dir * step);
+    stSetCur(r.h, r.m);
+  }
+
+  /* ---- Digitalzeit schreiben: zwei Felder, Ziffern-Pad + Tastatur ---- */
+  function stBindDigital(){
+    $("st-hh").onclick = function(){ stField("h"); };
+    $("st-mm").onclick = function(){ stField("m"); };
+    Array.prototype.forEach.call(document.querySelectorAll("#st-keys button"), function(b){
+      b.onclick = function(){ stInput(b.getAttribute("data-k")); };
+    });
+    document.addEventListener("keydown", function(e){
+      if(state.mode !== "set" || $("st-digital").hidden || ST.done) return;
+      if(e.ctrlKey || e.metaKey || e.altKey) return;
+      var inDigital = $("st-digital").contains(document.activeElement);
+      var k = e.key;
+      if(/^[0-9]$/.test(k)){ e.preventDefault(); stInput(k); }
+      else if(k === "Backspace" || k === "Delete"){ e.preventDefault(); stInput("del"); }
+      else if(k === ":" || k === "."){ e.preventDefault(); stField("m"); }
+      else if(inDigital && k === "ArrowRight"){ e.preventDefault(); stField("m"); }
+      else if(inDigital && k === "ArrowLeft"){ e.preventDefault(); stField("h"); }
+      else if(inDigital && k === "Enter" && document.activeElement.classList.contains("st-field")){ e.preventDefault(); stCheck(); }
+    });
+  }
+  function stField(f){ ST.field = f; stDigitalRender(); }
+  function stInput(k){
+    if(ST.done) return;
+    var f = ST.field, key = f === "h" ? "hh" : "mm";
+    if(k === "sw"){ stField(f === "h" ? "m" : "h"); return; }
+    if(k === "del"){
+      if(ST[key] === "" && f === "m"){ ST.field = "h"; key = "hh"; }
+      ST[key] = ST[key].slice(0, -1);
+    } else {
+      ST[key] = ST[key].length < 2 ? ST[key] + k : k;    // volles Feld: neu beginnen
+      // Stunde fertig, wenn zwei Ziffern oder keine zweistellige Stunde mehr möglich ist
+      var max = state.clock === 24 ? 2 : 1;
+      if(f === "h" && (ST.hh.length === 2 || parseInt(ST.hh, 10) > max)) ST.field = "m";
+    }
+    $("st-hh").classList.remove("st-off"); $("st-mm").classList.remove("st-off");
+    stDigitalRender();
+  }
+  function stDigitalRender(){
+    var ph = '<span class="ph">––</span>';
+    var hh = $("st-hh"), mm = $("st-mm");
+    hh.innerHTML = ST.hh ? ST.hh : ph;
+    mm.innerHTML = ST.mm ? ST.mm : ph;
+    hh.setAttribute("aria-pressed", ST.field === "h" ? "true" : "false");
+    mm.setAttribute("aria-pressed", ST.field === "m" ? "true" : "false");
+    hh.setAttribute("aria-label", "Stunde: " + (ST.hh || "leer"));
+    mm.setAttribute("aria-label", "Minuten: " + (ST.mm || "leer"));
+  }
+  function stLock(on){
+    Array.prototype.forEach.call(document.querySelectorAll("#st-keys button, .st-field"), function(b){ b.disabled = on; });
+    if(SV) ["hour", "min"].forEach(function(k){
+      if(on){ SV.g[k].removeAttribute("tabindex"); SV.g[k].setAttribute("aria-disabled", "true"); }
+      else { SV.g[k].setAttribute("tabindex", "0"); SV.g[k].removeAttribute("aria-disabled"); }
+    });
+  }
+
+  /* ---- Prüfen und Rückmeldung ---- */
+  var ST_H = '<span class="c-hour">Stunde</span>', ST_M = '<span class="c-min">Minuten</span>';
+  function stCap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function stRightText(t){
+    if(ST.kind !== "spoken→digital") return rdRightText(t);
+    var s = "Vorne die " + ST_H + ", hinten die " + ST_M + ".";
+    if(state.clock === 24 && t.h > 12) s += " Nach dem Mittag zählt man weiter: " + (t.h - 12) + " + 12 = " + t.h + ".";
+    return s;
+  }
+  function stWrongText(t, c){
+    var analog = stIsAnalog();
+    var hOk = (!analog && state.clock === 24) ? c.h === t.h : (c.h % 12) === (t.h % 12);
+    var mOk = c.m === t.m;
+    var next = ZRTime.wordHour(t.h + 1, false), nextUhr = ZRTime.wordHour(t.h + 1, true) + " Uhr";
+    if(!analog && state.clock === 24 && !hOk && (c.h + 12) % 24 === t.h)
+      return stCap(ZRTime.dayPart(t.h).word) + " schreibt man " + t.h + "." +
+             (mOk ? "" : " Schau auch nochmal die " + ST_M + " an.");
+    if(hOk && !mOk) return "Die " + ST_H + " passt, schau nochmal die " + ST_M + " an." +
+             (analog ? " Wo muss der lange Zeiger stehen?" : "");
+    if(!hOk && mOk){
+      if((c.h % 12) === (t.h + 1) % 12 && t.m >= 25){
+        if(t.m === 25 || t.m === 30 || t.m === 35)
+          return "Fast! Halb " + next + " heisst: die halbe Stunde auf dem Weg zu " + next + ". Es ist also noch nicht " + nextUhr + ".";
+        return "Fast! Es ist noch nicht " + nextUhr + " — die " + ST_H + " " + next + " kommt erst.";
+      }
+      return "Die " + ST_M + " passen, schau nochmal die " + ST_H + " an." + (analog ? " Wo muss der kurze Zeiger stehen?" : "");
+    }
+    if(analog && c.m === (t.h % 12) * 5 && (c.h % 12) === Math.round(t.m / 5) % 12)
+      return "Die Zeiger sind vertauscht: der kurze Zeiger zeigt die Stunde, der lange die Minuten.";
+    return analog ? "Noch nicht ganz. Stell zuerst den kurzen Zeiger auf die " + ST_H + ", dann den langen auf die " + ST_M + "."
+                  : "Noch nicht ganz. Schreib vorne die " + ST_H + " und hinten die " + ST_M + ".";
+  }
+  // Digitale Eingabe lesen; liefert {cur} oder {msg} (Hinweis ohne Prüfung)
+  function stReadDigital(){
+    if(ST.hh === "" || ST.mm === "") return { msg:"Schreib " + (ST.hh === "" ? "die " + ST_H : "die " + ST_M) + " noch auf." };
+    var h = parseInt(ST.hh, 10), m = parseInt(ST.mm, 10);
+    if(state.clock === 12 && (h < 1 || h > 12)) return { msg:"Auf der Uhr gibt es die Stunden 1 bis 12.", part:"h" };
+    if(state.clock === 24 && h > 23) return { msg:"Ein Tag hat die Stunden 0 bis 23.", part:"h" };
+    if(m > 59) return { msg:"Die Minuten gehen bis 59 — bei 60 ist schon eine ganze Stunde voll.", part:"m" };
+    return { cur:{ h:h, m:m } };
+  }
+  function stCheck(){
+    var t = ST.target, fb = $("st-fb");
+    if(!stIsAnalog()){
+      var rd = stReadDigital();
+      if(rd.msg){
+        if(ST.done) return false;
+        fb.className = "feedback rd-fb st-try"; fb.innerHTML = rd.msg;
+        if(rd.part) $(rd.part === "h" ? "st-hh" : "st-mm").classList.add("st-off");
+        return false;
+      }
+      ST.cur = rd.cur;
+    }
+    var mode = stIsAnalog() ? 12 : state.clock;                // Zifferblatt kennt keine Tageshälfte
+    var ok = ZRTime.same(ST.cur, t, mode);
+    if(ST.done) return ok;
+    if(ok){
+      ST.done = true;
+      if(!ST.missed) ST.hits++;
+      stLock(true);
+      if(SV && stIsAnalog()){ SV.ghost.hour.setAttribute("visibility", "hidden"); SV.ghost.min.setAttribute("visibility", "hidden"); }
+      fb.className = "feedback rd-fb good";
+      fb.innerHTML = "Richtig! " + stRightText(t);
+      rdShow("st-check", false); rdShow("st-next", true);
+      $("st-next").focus();
+      return true;
+    }
+    ST.missed = true; ST.tries++;
+    var c = ST.cur;
+    var hOk = mode === 24 ? c.h === t.h : (c.h % 12) === (t.h % 12), mOk = c.m === t.m;
+    fb.className = "feedback rd-fb st-try";
+    fb.innerHTML = stWrongText(t, c);
+    if(stIsAnalog()){
+      var a = ZRTime.angles(t.h, t.m);
+      [["hour", hOk, a.hour], ["min", mOk, a.minute]].forEach(function(d){
+        var off = !d[1];
+        SV.g[d[0]].classList.toggle("st-off", off);
+        var showGhost = off && ST.tries >= 2;
+        SV.ghost[d[0]].setAttribute("visibility", showGhost ? "visible" : "hidden");
+        SV.ghost[d[0]].setAttribute("transform", "rotate(" + d[2] + " 100 100)");
+      });
+    } else {
+      $("st-hh").classList.toggle("st-off", !hOk);
+      $("st-mm").classList.toggle("st-off", !mOk);
+      stField(hOk ? "m" : "h");
+    }
+    return false;
+  }
+  function stNext(){
+    if(!ST.done) return;
+    ST.round++;
+    if(ST.round >= ST_ROUNDS){
+      rdShow("st-game", false); rdShow("st-end", true);
+      $("st-endtext").textContent = "Du hast " + ST.hits + " von " + ST_ROUNDS + " auf Anhieb richtig gestellt.";
+      rdShow("st-nextlevel", ST.level < 3);
+      $("st-again").focus();
+    } else stRound();
+  }
+  // Test-Hook (Teil der Schnittstelle, s. Plan Task 6)
+  window.__stDebug = {
+    ST: ST,
+    setCur: function(h, m){
+      ST.cur = { h:h, m:m };
+      var d = ZRTime.digital(h, m, state.clock); ST.hh = d.hh; ST.mm = d.mm;
+      if(stIsAnalog()) stSync(); else stDigitalRender();
+    },
+    dragMinuteTo: function(deg){ stDragTo("min", deg); },
+    check: function(){ return stCheck(); }
+  };
 
   /* =========================================================
      Reiter, Einstellungen
