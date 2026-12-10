@@ -30,7 +30,7 @@
     --wood:  #C8794A;   /* das Zahlenhaus (Material)   */
     --wood-dark: #A75E33;
     --hour:   #C2417E;  /* Uhrzeit: Stunden (Stundenzeiger) */
-    --minute: #17899A;  /* Uhrzeit: Minuten (Minutenzeiger) */
+    --minute: #107A89;  /* Uhrzeit: Minuten (Minutenzeiger); 5.04:1 auf Weiss */
 
     --shadow: 0 1px 2px rgba(42,40,51,.06), 0 6px 20px rgba(42,40,51,.08);
     --radius: 18px;
@@ -55,7 +55,7 @@
     --muted:#6F6878; --line:#E7E0D3; --line-strong:#D8CFBD;
     --red:#E24B33; --blue:#2F6DB0; --green:#3E9E6A; --amber:#E6A32E;
     --wood:#C8794A; --wood-dark:#A75E33;
-    --hour:#C2417E; --minute:#17899A;
+    --hour:#C2417E; --minute:#107A89;
     --shadow: 0 1px 2px rgba(42,40,51,.06), 0 6px 20px rgba(42,40,51,.08);
   }
   :root[data-theme="dark"] {
@@ -309,6 +309,27 @@
   .marker .pin { width:22px; height:22px; border-radius:50% 50% 50% 0; background:var(--wood); transform:rotate(45deg); margin:0 auto; box-shadow:var(--shadow); }
   .marker.target .pin { background:transparent; border:3px dashed var(--wood); }
   .marker .cap { transform:none; margin-top:8px; font-family:var(--font-display); font-weight:800; color:var(--wood); }
+
+  /* ---------- Uhrzeit: Analoguhr & Minuten-Kuchen ---------- */
+  .clk-wrap { position:relative; display:inline-block; line-height:0; }
+  .clk-wrap svg { display:block; }
+  .clk-face { fill:var(--card); stroke:var(--line-strong); stroke-width:3; }
+  .clk-tick { stroke:var(--muted); stroke-width:1; stroke-linecap:round; }
+  .clk-tick.five { stroke:var(--ink); stroke-width:2; }
+  .clk-tick.quarter { stroke:var(--ink); stroke-width:3.5; }
+  .clk-num { fill:var(--hour); font-family:var(--font-display); font-weight:800; font-size:17px;
+     text-anchor:middle; dominant-baseline:central; }
+  .clk-hour { stroke:var(--hour); stroke-width:7; stroke-linecap:round; }
+  .clk-min  { stroke:var(--minute); stroke-width:4; stroke-linecap:round; }
+  .clk-pin  { fill:var(--ink); }
+  .clk-day  { position:absolute; top:2px; right:-2px; font-size:1.5rem; line-height:1; }
+  .pie-svg .sec { cursor:pointer; }
+  .pie-svg .sec .bg { fill:var(--sunk); stroke:var(--line-strong); stroke-width:1; }
+  .pie-svg .sec .fill { fill:var(--minute); stroke:none; }
+  .pie-svg .sec:focus-visible { outline:none; }
+  .pie-svg .sec:focus-visible .bg { stroke:var(--blue); stroke-width:3; }
+  .pie-svg .pie-q { stroke:var(--ink); stroke-width:3.5; stroke-linecap:round; pointer-events:none; }
+  .pie-svg .pie-rim { fill:none; stroke:var(--line-strong); stroke-width:2; pointer-events:none; }
 
   @media (max-width:520px){ .brand p{display:none;} }
   @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition:none !important; } }
@@ -1497,6 +1518,113 @@
   }
   $("ln-track").parentElement.addEventListener("click", lnClick);
   $("ln-next").onclick = lnNew;
+
+  /* =========================================================
+     UHRZEIT: Bausteine (Analoguhr, Minuten-Kuchen, farbige Texte)
+     Stunden intern 0-23; Anzeige immer ueber ZRTime.digital/spoken.
+     ========================================================= */
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(name, attrs, parent){
+    var e = document.createElementNS(SVGNS, name);
+    for(var k in attrs){ if(attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]); }
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function polar(r, deg){
+    var a = deg * Math.PI / 180;
+    return [100 + r * Math.sin(a), 100 - r * Math.cos(a)];
+  }
+  function clockBuild(container, opts){
+    opts = opts || {};
+    var size = opts.size || 180;
+    container.innerHTML = "";
+    var wrap = document.createElement("div"); wrap.className = "clk-wrap";
+    var svg = svgEl("svg", { viewBox:"0 0 200 200", width:size, height:size, role:"img", "aria-label":"Analoguhr" }, wrap);
+    svgEl("circle", { "class":"clk-face", cx:100, cy:100, r:97 }, svg);
+    for(var i=0; i<60; i++){
+      var q = (i % 15 === 0), five = (i % 5 === 0);
+      var len = q ? 12 : (five ? 8 : 4);
+      var p1 = polar(93, i*6), p2 = polar(93 - len, i*6);
+      svgEl("line", { "class":"clk-tick" + (q ? " quarter" : (five ? " five" : "")),
+        x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1] }, svg);
+    }
+    for(var n=1; n<=12; n++){
+      var pn = polar(68, n*30);
+      var t = svgEl("text", { "class":"clk-num", x:pn[0], y:pn[1] }, svg);
+      t.textContent = n;
+    }
+    var hourHand = svgEl("line", { "class":"clk-hour", x1:100, y1:100, x2:100, y2:52 }, svg);
+    var minHand  = svgEl("line", { "class":"clk-min",  x1:100, y1:100, x2:100, y2:24 }, svg);
+    svgEl("circle", { "class":"clk-pin", cx:100, cy:100, r:5 }, svg);
+    var dayEl = null;
+    if(opts.dayIcon){
+      dayEl = document.createElement("span"); dayEl.className = "clk-day";
+      dayEl.setAttribute("aria-hidden", "true"); dayEl.hidden = true;
+      wrap.appendChild(dayEl);
+    }
+    container.appendChild(wrap);
+    var clk = { svg:svg, hourHand:hourHand, minHand:minHand, dayEl:dayEl };
+    clk.set = function(h, m){
+      var a = ZRTime.angles(h, m);
+      hourHand.setAttribute("transform", "rotate(" + a.hour + " 100 100)");
+      minHand.setAttribute("transform", "rotate(" + a.minute + " 100 100)");
+      if(dayEl){
+        if(state.clock === 24){ dayEl.textContent = ZRTime.dayPart(h).icon; dayEl.hidden = false; }
+        else { dayEl.textContent = ""; dayEl.hidden = true; }
+      }
+    };
+    return clk;
+  }
+  function wedgePath(deg0, deg1){
+    var a = polar(90, deg0), b = polar(90, deg1);
+    return "M100 100 L" + a[0] + " " + a[1] + " A90 90 0 0 1 " + b[0] + " " + b[1] + " Z";
+  }
+  function pieBuild(container){
+    container.innerHTML = "";
+    var svg = svgEl("svg", { "class":"pie-svg", viewBox:"0 0 200 200", width:"100%", role:"img",
+      "aria-label":"Minuten-Kuchen in zwölf Stücken zu fünf Minuten" }, container);
+    svg.style.maxWidth = "220px";
+    var sectors = [], fills = [];
+    for(var k=0; k<12; k++){
+      var g = svgEl("g", { "class":"sec", "data-k":k }, svg);
+      svgEl("path", { "class":"bg", d:wedgePath(k*30, (k+1)*30) }, g);
+      fills.push(svgEl("path", { "class":"fill", d:"", visibility:"hidden" }, g));
+      sectors.push(g);
+    }
+    for(var j=0; j<4; j++){
+      var e = polar(90, j*90);
+      svgEl("line", { "class":"pie-q", x1:100, y1:100, x2:e[0], y2:e[1] }, svg);
+    }
+    svgEl("circle", { "class":"pie-rim", cx:100, cy:100, r:90 }, svg);
+    var pie = { svg:svg, sectors:sectors };
+    pie.set = function(m){
+      m = Math.max(0, Math.min(60, m));
+      for(var k=0; k<12; k++){
+        var inSec = Math.max(0, Math.min(5, m - 5*k));
+        var f = fills[k];
+        sectors[k].classList.toggle("full", inSec >= 5);
+        if(inSec <= 0){ f.setAttribute("visibility", "hidden"); }
+        else {
+          f.setAttribute("d", wedgePath(k*30, k*30 + inSec*6));
+          f.setAttribute("visibility", "visible");
+        }
+      }
+    };
+    pie.set(0);
+    return pie;
+  }
+  function timeDigitalHTML(h, m){
+    var d = ZRTime.digital(h, m, state.clock);
+    return '<span class="c-hour">' + d.hh + '</span>:<span class="c-min">' + d.mm + '</span> Uhr';
+  }
+  function timeSpokenHTML(h, m){
+    return ZRTime.spokenParts(h, m, state.clock).map(function(p){
+      var t = String(p.text).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+      if(p.kind === "hour")   return '<span class="c-hour">' + t + '</span>';
+      if(p.kind === "minute") return '<span class="c-min">' + t + '</span>';
+      return t;
+    }).join(" ");
+  }
 
   /* =========================================================
      Reiter, Einstellungen
