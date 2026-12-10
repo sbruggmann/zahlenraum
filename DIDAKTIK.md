@@ -54,14 +54,15 @@ Jede Übung muss aus mindestens einem dieser Prinzipien begründbar sein:
 
 ## 6. Die Übungen (didaktische Anforderungen)
 
-Zwei Kapitel, oben umschaltbar: **Zahlen** und **Uhrzeit**. Im Kapitel Zahlen gibt es eine
-Übersicht und drei Übungen, zwischen denen man wechseln kann. Wählbarer Zahlenraum **bis 10 /
+Zwei Kapitel: **Zahlen** und **Uhrzeit**. Beim Start wählt das Kind das Kapitel; danach ist es
+oben jederzeit umschaltbar. Im Kapitel Zahlen gibt es drei Übungen, zwischen denen man wechseln
+kann (Start im Zahlenhaus). Wählbarer Zahlenraum **bis 10 /
 bis 20** für die mengenbasierten Übungen (erst 10 sichern, dann 20).
 
-### 6.1 Übersicht
-- **Zweck:** Einstieg pro Kapitel (Startseite der App) — ersetzt den früheren Reiter „Entdecken".
-- **Kind:** liest 1–2 kurze Sätze, worum es im Kapitel geht, und wählt eine grosse Kachel zu
-  einem der Reiter (mit Stern-Schwierigkeit).
+### 6.1 Start: Kapitel wählen
+- **Zweck:** Einstieg der App — ersetzt den früheren Reiter „Entdecken" und die Übersichten.
+- **Kind:** wählt mit einer grossen Kachel **Zahlen** oder **Uhrzeit** und landet direkt in der
+  Kernübung des Kapitels (Zahlenhaus bzw. Minuten-Kuchen).
 - **Regel:** Der freie Sandkasten lebt dort weiter, wo das Modell steckt: im Zahlenhaus
   (Modus „Entdecken") und im Minuten-Kuchen.
 
@@ -116,7 +117,7 @@ bis 20** für die mengenbasierten Übungen (erst 10 sichern, dann 20).
 ## 7. Sprache, Copy & Rückmeldungen
 
 - Durchgehend **Deutsch**, kindgerecht, kurze Sätze, aktive Formulierungen.
-- **Optionale Sprachausgabe** (Vorlesen) unterstützt die Verknüpfung Menge ↔ Zahlwort
+- **Optionale Sprachausgabe** (Vorlesen, standardmässig aus) unterstützt die Verknüpfung Menge ↔ Zahlwort
   (verbaler Code).
 - Rückmeldungen benennen die **Struktur/Strategie**, nicht nur richtig/falsch.
 - Uhrzeit: **Hochdeutsch**, pro Uhrzeit genau eine richtige gesprochene Form (siehe 7a).
@@ -147,7 +148,6 @@ Minutenzeiger?" und steigert sich: volle/halbe Stunde, Viertel, 5-Minuten-Schrit
   und Symbol.
 
 ### Die Reiter
-- **👋 Übersicht:** Kacheln zu den drei Übungen.
 - **🥧 Minuten-Kuchen** (freier Sandkasten): vier synchrone, beschriftete Darstellungen — das
   Kuchen-Modell (Stundenzahl **und** Kuchen mit 12 Stücken à 5 Minuten, Viertel abgesetzt, als
   *eine* Karte, darunter „3 Stunden und 20 Minuten"), die Analoguhr, die Digitalanzeige und der

@@ -284,6 +284,18 @@
   .hs-tile .tt { font-family:var(--font-display); font-weight:800; font-size:1.12rem; display:flex; align-items:center; gap:8px; }
   .hs-tile .stars { color:var(--amber); font-size:.85rem; letter-spacing:1px; }
   .hs-tile .td { color:var(--muted); font-size:.85rem; line-height:1.35; }
+  /* Startauswahl: Zahlen oder Uhrzeit */
+  .stage.is-start { border-radius:var(--radius); margin-top:22px; }
+  .start-q { text-align:center; margin:6px 0 22px; }
+  .start-tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:18px; max-width:620px; margin:0 auto; }
+  .start-tile { cursor:pointer; border:1px solid var(--line-strong); background:var(--card); color:var(--ink); border-radius:20px;
+     padding:28px 20px 24px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center;
+     font:inherit; box-shadow:var(--shadow); transition:transform .15s; }
+  .start-tile:hover { transform:translateY(-3px); }
+  .start-tile .st-emo { font-size:3.2rem; line-height:1; }
+  .start-tile .tt { font-family:var(--font-display); font-weight:800; font-size:1.6rem; }
+  .start-tile .td { color:var(--muted); font-size:.92rem; line-height:1.35; }
+  .brand h1 a { color:inherit; text-decoration:none; }
   .hs-gamebar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center; width:100%; }
   .hs-mission { font-family:var(--font-display); font-weight:800; font-size:1.08rem; }
   .hs-progress { color:var(--muted); font-weight:700; font-size:.95rem; font-variant-numeric:tabular-nums; }
@@ -448,15 +460,15 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Zahlen<span class="dot">raum</span></h1>
+      <h1><a href="#" id="home" title="Zur Auswahl">Zahlen<span class="dot">raum</span></a></h1>
       <p>Zahlen und Uhrzeit sehen statt zählen.</p>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Kapitel wählen">
-        <button id="chap-num" aria-pressed="true">🔢 Zahlen</button>
+        <button id="chap-num" aria-pressed="false">🔢 Zahlen</button>
         <button id="chap-time" aria-pressed="false">🕐 Uhrzeit</button>
       </div>
-      <div class="seg" id="range-seg" role="group" aria-label="Zahlenraum wählen">
+      <div class="seg" id="range-seg" role="group" aria-label="Zahlenraum wählen" hidden>
         <button id="r10" aria-pressed="false">bis&nbsp;10</button>
         <button id="r20" aria-pressed="true">bis&nbsp;20</button>
       </div>
@@ -464,19 +476,17 @@
         <button id="clock-12" aria-pressed="true">12&nbsp;h</button>
         <button id="clock-24" aria-pressed="false">24&nbsp;h</button>
       </div>
-      <button class="iconbtn" id="sound" aria-pressed="true" title="Vorlesen an/aus" aria-label="Vorlesen an oder aus">🔊</button>
+      <button class="iconbtn" id="sound" aria-pressed="false" title="Vorlesen an/aus" aria-label="Vorlesen an oder aus">🔇</button>
       <button class="iconbtn" id="theme" title="Hell/Dunkel" aria-label="Hell oder dunkel umschalten">◐</button>
     </div>
   </header>
 
-  <nav class="tabs" id="tabs-num" role="tablist" aria-label="Übungen Zahlen">
-    <button role="tab" id="tab-num-home" aria-selected="true"  aria-controls="p-num-home"><span class="emo">👋</span> Übersicht</button>
-    <button role="tab" id="tab-flash"    aria-selected="false" aria-controls="p-flash"><span class="emo">⚡</span> Blitzblick</button>
+  <nav class="tabs" id="tabs-num" role="tablist" aria-label="Übungen Zahlen" hidden>
     <button role="tab" id="tab-house"    aria-selected="false" aria-controls="p-house"><span class="emo">🏠</span> Zahlenhaus</button>
+    <button role="tab" id="tab-flash"    aria-selected="false" aria-controls="p-flash"><span class="emo">⚡</span> Blitzblick</button>
     <button role="tab" id="tab-line"     aria-selected="false" aria-controls="p-line"><span class="emo">📏</span> Zahlenstrahl</button>
   </nav>
   <nav class="tabs" id="tabs-time" role="tablist" aria-label="Übungen Uhrzeit" hidden>
-    <button role="tab" id="tab-time-home" aria-selected="false" aria-controls="p-time-home"><span class="emo">👋</span> Übersicht</button>
     <button role="tab" id="tab-pie"       aria-selected="false" aria-controls="p-pie"><span class="emo">🥧</span> Minuten-Kuchen</button>
     <button role="tab" id="tab-read"      aria-selected="false" aria-controls="p-read"><span class="emo">👀</span> Uhr lesen</button>
     <button role="tab" id="tab-set"       aria-selected="false" aria-controls="p-set"><span class="emo">✋</span> Uhr stellen</button>
@@ -484,23 +494,20 @@
 
   <div class="stage">
 
-    <!-- ÜBERSICHT ZAHLEN -->
-    <section class="panel active" id="p-num-home" role="tabpanel" aria-labelledby="tab-num-home">
-      <p class="hint"><b>Willkommen.</b> Zahlen sind keine Zählreihen, sondern Bündel: Fünfer und Zehner. Such dir eine Übung aus.</p>
-      <div class="hs-tiles">
-        <button class="hs-tile" data-goto="flash"><span class="tt">⚡ Blitzblick</span><span class="stars" role="img" aria-label="1 von 3 Sternen">⭐</span><span class="td">Menge kurz sehen und erkennen.</span></button>
-        <button class="hs-tile" data-goto="house"><span class="tt">🏠 Zahlenhaus</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Bündeln: 10 Einer werden 1 Zehner.</span></button>
-        <button class="hs-tile" data-goto="line"><span class="tt">📏 Zahlenstrahl</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Zahlen am Strahl finden.</span></button>
-      </div>
-    </section>
-
-    <!-- ÜBERSICHT UHRZEIT -->
-    <section class="panel" id="p-time-home" role="tabpanel" aria-labelledby="tab-time-home" hidden>
-      <p class="hint"><b>Willkommen.</b> <span>Die Uhr zählt <span class="c-min">Minuten</span> in Bündeln: 60 <span class="c-min">Minuten</span> sind eine <span class="c-hour">Stunde</span>.</span></p>
-      <div class="hs-tiles">
-        <button class="hs-tile" data-goto="pie"><span class="tt">🥧 Minuten-Kuchen</span><span class="stars" role="img" aria-label="1 von 3 Sternen">⭐</span><span class="td">Minuten als Stücke einer Stunde.</span></button>
-        <button class="hs-tile" data-goto="read"><span class="tt">👀 Uhr lesen</span><span class="stars" role="img" aria-label="2 von 3 Sternen">⭐⭐</span><span class="td">Die Uhrzeit ablesen.</span></button>
-        <button class="hs-tile" data-goto="set"><span class="tt">✋ Uhr stellen</span><span class="stars" role="img" aria-label="3 von 3 Sternen">⭐⭐⭐</span><span class="td">Die Zeiger selbst einstellen.</span></button>
+    <!-- START: Kapitel wählen -->
+    <section class="panel active" id="p-start" aria-label="Was möchtest du üben?">
+      <p class="q start-q">Was möchtest du üben?</p>
+      <div class="start-tiles">
+        <button class="start-tile" data-chapter="num">
+          <span class="st-emo" aria-hidden="true">🔢</span>
+          <span class="tt">Zahlen</span>
+          <span class="td">Einer, Zehner, Hunderter — bündeln statt zählen.</span>
+        </button>
+        <button class="start-tile" data-chapter="time">
+          <span class="st-emo" aria-hidden="true">🕐</span>
+          <span class="tt">Uhrzeit</span>
+          <span class="td"><span class="c-hour">Stunden</span> und <span class="c-min">Minuten</span> — die Uhr lesen und stellen.</span>
+        </button>
       </div>
     </section>
 
@@ -868,7 +875,7 @@
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
-  var state = { max: 20, sound: true, mode: "num-home", chapter: "num", clock: 12 };
+  var state = { max: 20, sound: false, mode: "start", chapter: null, clock: 12 };   // Vorlesen standardmässig aus
 
   /* ---------- Sprachausgabe ---------- */
   function speak(text){
@@ -2529,21 +2536,20 @@
      Reiter, Einstellungen
      ========================================================= */
   var MODES = {
-    "num-home":  { tab:"tab-num-home",  panel:"p-num-home" },
+    start:       { tab:null,            panel:"p-start" },
     flash:       { tab:"tab-flash",     panel:"p-flash" },
     house:       { tab:"tab-house",     panel:"p-house" },
     line:        { tab:"tab-line",      panel:"p-line" },
-    "time-home": { tab:"tab-time-home", panel:"p-time-home" },
     pie:         { tab:"tab-pie",       panel:"p-pie" },
     read:        { tab:"tab-read",      panel:"p-read" },
     set:         { tab:"tab-set",       panel:"p-set" }
   };
-  var FIRST_MODE = { num:"num-home", time:"time-home" };
+  var FIRST_MODE = { num:"house", time:"pie" };            // Zahlen → Zahlenhaus, Uhrzeit → Minuten-Kuchen
   function setMode(m){
     state.mode = m;
     flTok++;      // laufende Blitzblick-Timer verwerfen
     Object.keys(MODES).forEach(function(k){
-      $(MODES[k].tab).setAttribute("aria-selected", k===m ? "true":"false");
+      if(MODES[k].tab) $(MODES[k].tab).setAttribute("aria-selected", k===m ? "true":"false");
       var p = $(MODES[k].panel);
       if(k===m){ p.classList.add("active"); p.hidden=false; } else { p.classList.remove("active"); p.hidden=true; }
     });
@@ -2555,21 +2561,24 @@
     if(m==="read") rdEnter();
     if(m==="set") stEnter();
   }
-  Object.keys(MODES).forEach(function(k){ $(MODES[k].tab).onclick = function(){ setMode(k); }; });
-  Array.prototype.forEach.call(document.querySelectorAll(".hs-tile[data-goto]"), function(tile){
-    tile.onclick = function(){ setMode(tile.getAttribute("data-goto")); };
+  Object.keys(MODES).forEach(function(k){ if(MODES[k].tab) $(MODES[k].tab).onclick = function(){ setMode(k); }; });
+  Array.prototype.forEach.call(document.querySelectorAll(".start-tile[data-chapter]"), function(tile){
+    tile.onclick = function(){ setChapter(tile.getAttribute("data-chapter")); };
   });
 
+  // c = "num" | "time" | null (null = Startauswahl)
   function setChapter(c){
     state.chapter = c;
+    document.querySelector(".stage").classList.toggle("is-start", !c);
     $("chap-num").setAttribute("aria-pressed", c==="num" ? "true":"false");
     $("chap-time").setAttribute("aria-pressed", c==="time" ? "true":"false");
     $("tabs-num").hidden = c!=="num";
     $("tabs-time").hidden = c!=="time";
     $("range-seg").hidden = c!=="num";
     $("clock-seg").hidden = c!=="time";
-    setMode(FIRST_MODE[c]);
+    setMode(c ? FIRST_MODE[c] : "start");
   }
+  $("home").onclick = function(e){ e.preventDefault(); setChapter(null); };
   $("chap-num").onclick = function(){ setChapter("num"); };
   $("chap-time").onclick = function(){ setChapter("time"); };
 
@@ -2605,8 +2614,8 @@
     document.documentElement.setAttribute("data-theme", next);
   };
 
-  // Start
-  setChapter("num");
+  // Start: Auswahl Zahlen oder Uhrzeit
+  setChapter(null);
 })();
 </script>
 </body>

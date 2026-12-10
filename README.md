@@ -6,7 +6,7 @@ Interaktive Lern-App, die Kindern hilft, Zahlen im Zahlenraum als **strukturiert
 
 ## Übungen
 
-Oben wechselt man zwischen den Kapiteln **🔢 Zahlen** und **🕐 Uhrzeit**. Jedes Kapitel startet mit einer 👋 **Übersicht** (Kacheln zu den Übungen).
+Beim Start wählt man **🔢 Zahlen** oder **🕐 Uhrzeit**. Zahlen beginnt direkt im 🏠 **Zahlenhaus**, Uhrzeit im 🥧 **Minuten-Kuchen**. Oben lässt sich jederzeit das Kapitel wechseln; ein Klick auf den Titel „Zahlenraum" führt zurück zur Auswahl.
 
 ### Kapitel Zahlen
 
@@ -74,6 +74,6 @@ Inhalt oder an den Übungen etwas ändert, sollte ihn vorher lesen.
 
 ## Extras
 
-- Deutsche Sprachausgabe (an/aus), Hell-/Dunkel-Modus, Umschalter „bis 10 / bis 20" (Zahlen) bzw. „12 h / 24 h" (Uhrzeit, Standard 12 h).
+- Deutsche Sprachausgabe (an/aus, standardmässig **aus**), Hell-/Dunkel-Modus, Umschalter „bis 10 / bis 20" (Zahlen) bzw. „12 h / 24 h" (Uhrzeit, Standard 12 h).
 - Barrierearm: Tastaturbedienung, sichtbarer Fokus, `prefers-reduced-motion` wird respektiert.
 - Ein Abschnitt „Für Eltern & Lehrpersonen" erklärt den didaktischen Hintergrund.

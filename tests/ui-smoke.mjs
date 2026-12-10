@@ -24,13 +24,13 @@ const errors = [];
 const fails = [];
 const check = (ok, msg) => { if (!ok) { fails.push(msg); console.error('FAIL: ' + msg); } };
 
-const NUM = ['num-home', 'flash', 'house', 'line'];
-const TIME = ['time-home', 'pie', 'read', 'set'];
+const NUM = ['house', 'flash', 'line'];
+const TIME = ['pie', 'read', 'set'];
 const ORDERS = [
   [['num', NUM]],
   [['time', TIME]],
   [['time', ['pie', 'read', 'set']], ['num', ['house', 'flash', 'line']]],   // Kuchen vor Zahlenhaus
-  [['num', ['house', 'line']], ['time', ['set', 'pie']], ['num', ['flash', 'house']], ['time', ['read', 'time-home']]],
+  [['num', ['house', 'line']], ['time', ['set', 'pie']], ['num', ['flash', 'house']], ['time', ['read', 'pie']]],
 ];
 
 const browser = await chromium.launch();
@@ -41,6 +41,19 @@ page.on('console', m => { if (m.type() === 'error') console.error('console.error
 async function houseCheck(label) {
   const n = await page.locator('#hs-row > *').count();
   check(n === 4, `${label}: #hs-row hat ${n} statt 4 Kinder`);
+}
+
+// Start: Auswahl Zahlen/Uhrzeit, Vorlesen aus, Kachel führt direkt zur ersten Übung
+for (const [chap, first] of [['num', 'house'], ['time', 'pie']]) {
+  await page.goto('file://' + file);
+  check(await page.locator('#p-start').isVisible(), 'Start: Auswahl sichtbar');
+  check(await page.locator('#tabs-num').isHidden() && await page.locator('#tabs-time').isHidden(), 'Start: keine Reiter');
+  check(await page.getAttribute('#sound', 'aria-pressed') === 'false', 'Start: Vorlesen aus');
+  await page.click(`.start-tile[data-chapter="${chap}"]`);
+  check(await page.locator('#p-' + first).isVisible(), `Start → ${chap}: ${first} sichtbar`);
+  if (first === 'house') await houseCheck('Start Zahlenhaus');
+  await page.click('#home');
+  check(await page.locator('#p-start').isVisible(), 'Titel führt zurück zur Auswahl');
 }
 
 for (const [i, order] of ORDERS.entries()) {
@@ -58,6 +71,7 @@ for (const [i, order] of ORDERS.entries()) {
 
 // Bereich- und Zifferblatt-Umschalter
 await page.goto('file://' + file);
+await page.click('#chap-num');
 for (const r of ['r10', 'r20', 'r10']) { await page.click('#' + r); await page.click('#tab-house'); await houseCheck('Bereich ' + r); await page.click('#tab-flash'); }
 await page.click('#chap-time');
 for (const c of ['clock-24', 'clock-12', 'clock-24']) {
